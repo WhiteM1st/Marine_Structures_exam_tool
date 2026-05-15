@@ -1,0 +1,3451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Marine Structures Exam Tool</title>
+  <style>
+    :root {
+      --bg: #d9d9d9;
+      --panel: #ffffff;
+      --paper: #ffffff;
+      --ink: #111111;
+      --muted: #555555;
+      --line: #9b9b9b;
+      --accent: #111111;
+      --accent-2: #111111;
+      --warn: #222222;
+      --soft: #f2f2f2;
+      --code: #f6f6f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Times New Roman", "SimSun", "Microsoft YaHei", serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 18px 14px;
+      background: #f5f5f5;
+      color: var(--ink);
+      border-right: 1px solid var(--line);
+      overflow: auto;
+    }
+
+    main {
+      min-width: 0;
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .notice {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border: 1px solid #9b9b9b;
+      background: #f7f7f7;
+      color: #222222;
+      border-radius: 2px;
+    }
+
+    .tabs {
+      display: grid;
+      gap: 6px;
+    }
+
+    .tab {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      font: inherit;
+      display: block;
+      text-decoration: none;
+    }
+
+    .tab:hover,
+    .tab.active {
+      background: #ffffff;
+      border-color: var(--line);
+      color: #000000;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1180px;
+      margin: 0 auto 14px;
+      padding: 16px 18px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      box-shadow: 0 7px 18px rgba(0, 0, 0, .08);
+    }
+
+    .search {
+      width: min(420px, 100%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      border-radius: 2px;
+      padding: 7px 10px;
+    }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      font: inherit;
+      background: transparent;
+    }
+
+    section.tool {
+      display: block;
+      scroll-margin-top: 12px;
+      max-width: 1180px;
+      margin-left: auto;
+      margin-right: auto;
+      margin-bottom: 18px;
+    }
+
+    html.js-enabled section.tool {
+      display: none;
+    }
+
+    html.js-enabled section.tool.active {
+      display: block;
+      margin-bottom: 0;
+    }
+
+    html.js-enabled section.tool:target {
+      display: block;
+    }
+
+    html.js-enabled body:has(section.tool:target) section.tool.active:not(:target) {
+      display: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 16px 18px;
+      box-shadow: 0 7px 18px rgba(0, 0, 0, .08);
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .card-button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 2px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      min-height: 118px;
+      display: block;
+      text-decoration: none;
+    }
+
+    .card-button:hover {
+      border-color: #111827;
+      background: var(--soft);
+    }
+
+    .card-button strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .card-button span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 8px 9px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fields.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .fields.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button.action {
+      border: 1px solid #111111;
+      background: var(--accent-2);
+      color: #fff;
+      border-radius: 2px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    button.secondary {
+      border-color: var(--line);
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    button.danger {
+      border-color: #111111;
+      background: #111111;
+    }
+
+    .mini-button {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 2px;
+      padding: 7px 9px;
+      cursor: pointer;
+      font: inherit;
+      white-space: nowrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eeeeee;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    td input {
+      min-width: 80px;
+      padding: 6px 7px;
+    }
+
+    .result {
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 10px;
+      min-height: 64px;
+      white-space: pre-wrap;
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      font-size: 13px;
+      overflow: auto;
+    }
+
+    .formula {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 10px;
+      white-space: pre-wrap;
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      font-size: 12.5px;
+      color: #1f2937;
+    }
+
+    .math-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .math-card.compact {
+      padding: 8px 10px;
+    }
+
+    .math-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 34px;
+      border-bottom: 1px solid #e6e6e6;
+      padding: 5px 0;
+    }
+
+    .math-line:last-child {
+      border-bottom: 0;
+    }
+
+    .math-label {
+      min-width: 112px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    math {
+      font-family: Cambria Math, STIX Two Math, Times New Roman, serif;
+      font-size: 18px;
+    }
+
+    .result-math {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 10px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 2px;
+      padding: 5px 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .exam-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 1180px;
+      margin: 0 auto 14px;
+    }
+
+    .exam-shortcut {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 2px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      min-height: 72px;
+      display: block;
+      text-decoration: none;
+    }
+
+    .exam-shortcut:hover {
+      border-color: #111827;
+      background: var(--soft);
+    }
+
+    .exam-shortcut strong {
+      display: block;
+      color: var(--accent);
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .exam-shortcut span {
+      display: block;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    .route-hits {
+      display: none;
+      grid-column: 1 / -1;
+      width: 100%;
+      border: 1px solid #9b9b9b;
+      background: #f5f5f5;
+      border-radius: 2px;
+      padding: 9px;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .route-hits.active {
+      display: flex;
+    }
+
+    .route-label {
+      color: #111111;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+
+    .route-button {
+      border: 1px solid #9b9b9b;
+      background: #ffffff;
+      color: #111111;
+      border-radius: 2px;
+      padding: 5px 9px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .route-button:hover {
+      background: #eeeeee;
+    }
+
+    .match {
+      outline: 2px solid #111111;
+      outline-offset: 2px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .matrix {
+      overflow: auto;
+      max-width: 100%;
+    }
+
+    .worked-answer {
+      display: grid;
+      gap: 10px;
+    }
+
+    .worked-answer .formula {
+      margin: 0;
+    }
+
+    .worked-answer h4 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .resource-link {
+      display: block;
+      min-height: 92px;
+      padding: 12px;
+      border: 1px solid #8d8d8d;
+      background: #ffffff;
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: 2px;
+    }
+
+    .resource-link:hover {
+      background: #f2f2f2;
+      border-color: #111827;
+    }
+
+    .resource-link strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+      color: #000000;
+    }
+
+    .resource-link span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        height: auto;
+      }
+
+      .tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .resource-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .exam-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      main {
+        padding: 14px;
+      }
+
+      .span-4,
+      .span-5,
+      .span-6,
+      .span-7,
+      .span-8,
+      .span-12 {
+        grid-column: span 12;
+      }
+
+      .fields,
+      .fields.three,
+      .fields.two {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <h1>Marine Structures</h1>
+      <p class="subtitle">Offline Calculator Tool</p>
+      <div class="tabs" role="tablist">
+        <a class="tab active" href="#dashboardTool" data-tool="dashboardTool">Exam Dashboard</a>
+        <a class="tab" href="#flatbarTool" data-tool="flatbarTool">Stiffener Trial</a>
+        <a class="tab" href="#plateTool" data-tool="plateTool">Plate Pressure</a>
+        <a class="tab" href="#bucklingTool" data-tool="bucklingTool">Buckling / Faulkner</a>
+        <a class="tab" href="#columnTool" data-tool="columnTool">Column Buckling</a>
+        <a class="tab" href="#barTool" data-tool="barTool">Pin-Jointed Bars</a>
+        <a class="tab" href="#beamFrameTool" data-tool="beamFrameTool">Beam / Frame FEM</a>
+        <a class="tab" href="#unitTool" data-tool="unitTool">Unit / K Helper</a>
+        <a class="tab" href="#sectionTool" data-tool="sectionTool">Section Z / Zp</a>
+        <a class="tab" href="#advancedTool" data-tool="advancedTool">Q2/Q3 Advanced</a>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h2 id="pageTitle">Exam Dashboard</h2>
+        </div>
+        <div class="search">
+          <span>Search</span>
+          <input id="globalSearch" placeholder="plate, Faulkner, stiffness matrix, beam..." />
+        </div>
+        <button class="mini-button" id="clearActiveTool">Clear current module</button>
+        <button class="mini-button" id="copyActiveResult">Copy active result</button>
+        <div class="route-hits" id="routeHits" aria-live="polite"></div>
+      </div>
+
+      <div class="exam-strip" aria-label="Exam quick shortcuts">
+        <a class="exam-shortcut" href="#flatbarTool" data-jump="flatbarTool">
+          <strong>Q2 Wheel Load</strong>
+          <span>Plastic collapse, required Zp, flat bar / angle / T-bar trial.</span>
+        </a>
+        <a class="exam-shortcut" href="#plateTool" data-jump="plateTool">
+          <strong>Q2 Pressure Plate</strong>
+          <span>Uniform pressure, k1/k2, stress and deflection thickness.</span>
+        </a>
+        <a class="exam-shortcut" href="#bucklingTool" data-jump="bucklingTool">
+          <strong>Q3 Buckling</strong>
+          <span>K, elastic buckling, Faulkner, effective width, ultimate stress.</span>
+        </a>
+        <a class="exam-shortcut" href="#columnTool" data-jump="columnTool">
+          <strong>Q3 Column</strong>
+          <span>Euler, Rankine-Gordon, local vs overall collapse.</span>
+        </a>
+        <a class="exam-shortcut" href="#barTool" data-jump="barTool">
+          <strong>Q4 Bars</strong>
+          <span>Pin-jointed FEM, global K, displacement, reaction, stress.</span>
+        </a>
+        <a class="exam-shortcut" href="#beamFrameTool" data-jump="beamFrameTool">
+          <strong>Lecture 10</strong>
+          <span>Beam/frame element stiffness, equivalent nodal loads, reactions.</span>
+        </a>
+        <a class="exam-shortcut" href="#sectionTool" data-jump="sectionTool">
+          <strong>Z / Zp</strong>
+          <span>Elastic NA, EAA, section modulus and shape factor.</span>
+        </a>
+      </div>
+
+      <section id="dashboardTool" class="tool active">
+        <div class="grid">
+          <div class="panel span-12">
+            <h3>PDF Quick Open</h3>
+            <div class="resource-grid">
+              <a class="resource-link" href="3年题及答案.pdf" target="_blank" rel="noopener">
+                <strong>3年题及答案</strong>
+                <span>打开历年题和答案。考试时先用它确认题型和官方格式。</span>
+              </a>
+              <a class="resource-link" href="公式2页.pdf" target="_blank" rel="noopener">
+                <strong>公式2页</strong>
+                <span>打开最短公式页。适合边做题边核对符号和单位。</span>
+              </a>
+              <a class="resource-link" href="Q1题库.pdf" target="_blank" rel="noopener">
+                <strong>Q1题库</strong>
+                <span>打开理论题库。Q1 不在工具里生成，直接看这个 PDF。</span>
+              </a>
+              <a class="resource-link" href="PPT完整版.pdf" target="_blank" rel="noopener">
+                <strong>PPT完整版</strong>
+                <span>打开完整课件。用于查 lecture 原例题和完整推导。</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="panel span-12">
+            <h3>Question Router</h3>
+            <div class="cards">
+              <a class="card-button" href="#flatbarTool" data-jump="flatbarTool">
+                <strong>Q2 Stiffener Trial</strong>
+                <span>Wheel load, required plastic section modulus, flat bar or L-angle trial thickness.</span>
+              </a>
+              <a class="card-button" href="#plateTool" data-jump="plateTool">
+                <strong>Q2 Plate Thickness</strong>
+                <span>Uniform pressure, stress criterion, deflection criterion, choose controlling plate thickness.</span>
+              </a>
+              <a class="card-button" href="#bucklingTool" data-jump="bucklingTool">
+                <strong>Q3 Buckling</strong>
+                <span>Plate critical stress, factor of safety, Faulkner effective width, ultimate collapse.</span>
+              </a>
+              <a class="card-button" href="#columnTool" data-jump="columnTool">
+                <strong>Q3 Column</strong>
+                <span>Euler stress first, then Rankine-Gordon critical column buckling stress and collapse mechanism comparison.</span>
+              </a>
+              <a class="card-button" href="#barTool" data-jump="barTool">
+                <strong>Q4 FEM Bars</strong>
+                <span>Coordinate input for supports/free joint, signs of c/s, global stiffness, reactions, extension and stress.</span>
+              </a>
+              <a class="card-button" href="#beamFrameTool" data-jump="beamFrameTool">
+                <strong>Lecture 10 Beam / Frame FEM</strong>
+                <span>Two-span plane beam, distributed-load equivalent nodal forces, and fixed-end frame joint displacement.</span>
+              </a>
+              <a class="card-button" href="#unitTool" data-jump="unitTool">
+                <strong>Unit / K Helper</strong>
+                <span>Convert tonne/kN/N and m/mm, resolve force components, calculate c/s/L and buckling K.</span>
+              </a>
+              <a class="card-button" href="#sectionTool" data-jump="sectionTool">
+                <strong>Section Z / Zp</strong>
+                <span>Use for custom composite sections, elastic NA, plastic EAA, Z, Zp and shape factor.</span>
+              </a>
+              <a class="card-button" href="#advancedTool" data-jump="advancedTool">
+                <strong>Q2/Q3 Advanced</strong>
+                <span>Use only for special keywords: grillage, square hollow, framing comparison, biaxial compression or Q-beta.</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="panel span-12">
+            <h3>Exam Keyword Router</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>If the question says...</th>
+                  <th>Use this module</th>
+                  <th>Do not waste time on...</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>failure modes, rational design, ship motions, small deflection, K=4, beam vs bar</td>
+                  <td>Q1题库 PDF / PPT完整版</td>
+                  <td>calculation modules</td>
+                </tr>
+                <tr>
+                  <td>wheel load, car deck, plastic moment, trial flat bar / angle / T-bar</td>
+                  <td>Stiffener Trial</td>
+                  <td>Section Z/Zp unless the geometry is custom</td>
+                </tr>
+                <tr>
+                  <td>uniform pressure, plate thickness, k1/k2, deflection limit, stress limit</td>
+                  <td>Plate Pressure</td>
+                  <td>Buckling / Faulkner</td>
+                </tr>
+                <tr>
+                  <td>plate buckling, Faulkner, effective width, ultimate collapse stress, bmax</td>
+                  <td>Buckling / Faulkner</td>
+                  <td>Advanced unless special wording appears</td>
+                </tr>
+                <tr>
+                  <td>critical column buckling stress, Euler, Rankine-Gordon, local vs overall collapse</td>
+                  <td>Column Buckling</td>
+                  <td>Plate Pressure</td>
+                </tr>
+                <tr>
+                  <td>global stiffness matrix, pin-jointed bars, free joint displacement, reactions, extension</td>
+                  <td>Pin-Jointed Bars</td>
+                  <td>manual angle signs if coordinates are available</td>
+                </tr>
+                <tr>
+                  <td>Lecture 10, beam element, frame element, rigid supports, equivalent nodal load, joint rotation</td>
+                  <td>Beam / Frame FEM</td>
+                  <td>Pin-jointed Bars if moments or rotations are present</td>
+                </tr>
+                <tr>
+                  <td>grillage collapse, square hollow, framing comparison, biaxial compression, Q-beta curve</td>
+                  <td>Q2/Q3 Advanced</td>
+                  <td>Advanced for normal Q3 plate buckling</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="notice">
+              Normal Q3 plate buckling -> use Buckling / Faulkner. Only use Advanced if the question explicitly mentions grillage collapse, square hollow column, framing comparison, biaxial compression, or Q-beta curve.
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="sectionTool" class="tool">
+        <div class="grid">
+          <div class="panel span-8">
+            <h3>Composite Section Calculator</h3>
+            <p class="small">Input rectangles in mm. y is the rectangle centroid measured from the same bottom reference. Bending is about the horizontal axis.</p>
+            <table id="rectTable">
+              <thead>
+                <tr>
+                  <th>Part</th>
+                  <th>width b (mm)</th>
+                  <th>height h (mm)</th>
+                  <th>centroid y (mm)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="actions">
+              <button class="action secondary" id="addRect">Add row</button>
+              <button class="action secondary" id="presetFlatBar">Preset: 700x10 plate + 150x20 flat bar</button>
+              <button class="action secondary" id="presetSquareHollow">Preset: 1.4m square hollow, t=11mm</button>
+              <button class="action" id="calcSection">Calculate</button>
+            </div>
+          </div>
+          <div class="panel span-4">
+            <h3>Formula</h3>
+            <div class="math-card compact">
+              <div class="math-line"><span class="math-label">Elastic</span><math><mrow><mi>Z</mi><mo>=</mo><mfrac><mi>I</mi><msub><mi>y</mi><mtext>max</mtext></msub></mfrac></mrow></math></div>
+              <div class="math-line"><span class="math-label">Plastic</span><math><mrow><msub><mi>M</mi><mi>p</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>y</mi></msub><msub><mi>Z</mi><mi>p</mi></msub></mrow></math></div>
+              <div class="math-line"><span class="math-label">Shape factor</span><math><mrow><mi>φ</mi><mo>=</mo><mfrac><msub><mi>Z</mi><mi>p</mi></msub><mi>Z</mi></mfrac></mrow></math></div>
+            </div>
+            <div class="formula">Z = I / ymax
+My = sigma_y Z
+Mp = sigma_y Zp
+shape factor phi = Zp / Z
+
+EAA: area above = area below
+Zp = integral |y - y_EAA| dA</div>
+          </div>
+          <div class="panel span-12">
+            <h3>Result</h3>
+            <div id="sectionResult" class="result"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="flatbarTool" class="tool">
+        <div class="grid">
+          <div class="panel span-7">
+            <h3>Stiffener Trial-and-Error Design</h3>
+            <p class="small">Use this for the car deck / wheel load style question. Geometry is mm, stress is N/mm². Flat bars and L-angles are modelled as rectangles attached to the deck plate.</p>
+            <div class="notice">
+              Exam use: Flat bar question -> use Flat bar and only depth H + trial thickness. L-angle dimensions H x B x t given -> use L-angle by rectangles. Standard-section data As and centroid c given -> use catalogue mode. Use T-bar only if the question explicitly says T-bar.
+            </div>
+            <div class="fields three">
+              <div><label>wheel load mass (tonnes)</label><input id="fbMass" type="number" step="any" value="16"></div>
+              <div><label>g (m/s²)</label><input id="fbG" type="number" step="any" value="9.81"></div>
+              <div>
+                <label>plastic collapse coefficient C, where Wu = C Mp / L</label>
+                <input id="fbCollapseCoeff" type="number" step="any" value="8">
+              </div>
+              <div><label>span L (mm)</label><input id="fbSpan" type="number" step="any" value="2500"></div>
+              <div><label>safety factor</label><input id="fbSF" type="number" step="any" value="2.5"></div>
+              <div><label>yield stress sigma_y (N/mm²)</label><input id="fbSy" type="number" step="any" value="235"></div>
+              <div><label>deck plate thickness (mm)</label><input id="fbDeckT" type="number" step="any" value="14"></div>
+              <div><label>associated deck width (mm)</label><input id="fbSpacing" type="number" step="any" value="700"></div>
+              <div>
+                <label>stiffener type</label>
+                <select id="fbStiffenerType">
+                  <option value="flat">Flat bar</option>
+                  <option value="angle">L-angle by rectangles</option>
+                  <option value="angleCatalogue">L-angle by catalogue As and c</option>
+                  <option value="tbar">T-bar by rectangles</option>
+                </select>
+              </div>
+              <div><label>depth H (flat bar / angle / T-bar, mm)</label><input id="fbDepth" type="number" step="any" value="300"></div>
+              <div><label>L-angle horizontal leg width B (mm)</label><input id="fbAngleB" type="number" step="any" value="100"></div>
+              <div>
+                <label>L-angle flange position</label>
+                <select id="fbAngleFlangePosition">
+                  <option value="freeEnd">flange at free end, PPT style</option>
+                  <option value="deckSide">flange near deck plate</option>
+                </select>
+              </div>
+              <div><label>catalogue angle area As (mm²)</label><input id="fbAngleArea" type="number" step="any" value="2320"></div>
+              <div><label>catalogue centroid c from deck surface (mm)</label><input id="fbAngleC" type="number" step="any" value="100"></div>
+              <div><label>T-bar flange width Bf (mm)</label><input id="fbTbarB" type="number" step="any" value="100"></div>
+            </div>
+            <h3>Trial thicknesses</h3>
+            <textarea id="fbTrials">8, 9, 10, 10.5, 11, 12, 14, 16</textarea>
+            <div class="actions">
+              <button class="action" id="calcFlatbar">Calculate trials</button>
+              <button class="action secondary" id="presetFlatbar2024">Preset 2024-25 flat bar</button>
+              <button class="action secondary" id="presetAngle150x90">Preset L-angle 150x90</button>
+              <button class="action secondary" id="presetAngle200x100">Preset L-angle 200x100</button>
+              <button class="action secondary" id="presetAngleCatalogue">Preset catalogue angle</button>
+              <button class="action secondary" id="presetTbar">Preset T-bar 200x100</button>
+            </div>
+          </div>
+          <div class="panel span-5">
+            <h3>Formula</h3>
+            <div class="math-card compact">
+              <div class="math-line"><span class="math-label">Collapse</span><math><mrow><msub><mi>W</mi><mi>u</mi></msub><mo>=</mo><mfrac><mrow><mi>C</mi><msub><mi>M</mi><mi>p</mi></msub></mrow><mi>L</mi></mfrac></mrow></math></div>
+              <div class="math-line"><span class="math-label">Required</span><math><mrow><msub><mi>Z</mi><mrow><mi>p</mi><mo>,</mo><mtext>req</mtext></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>W</mi><mi>u</mi></msub><mi>L</mi></mrow><mrow><mi>C</mi><msub><mi>σ</mi><mi>y</mi></msub></mrow></mfrac></mrow></math></div>
+            </div>
+            <div class="formula">W = mass * 1000 * g
+Wu = SF * W
+Wu = C Mp / L
+Mp,req = Wu L / C
+Zp,req = Mp,req / sigma_y
+
+For each trial thickness:
+deck plate + selected stiffener
+Flat bar: thickness x depth
+L-angle: vertical leg t x H plus horizontal leg (B-t) x t
+Catalogue angle: use As and c when PPT gives standard section data
+T-bar: web t x H plus flange (Bf-t) x t
+find EAA, calculate Zp
+accept first Zp >= Zp,req</div>
+          </div>
+          <div class="panel span-12">
+            <h3>Result</h3>
+            <div id="flatbarResult" class="result"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="plateTool" class="tool">
+        <div class="grid">
+          <div class="panel span-7">
+            <h3>Plate under Uniform Lateral Pressure</h3>
+            <div class="notice">
+              Important: k1 and k2 must be selected from the lecture/PPT table according to boundary condition and aspect ratio a/b.
+              Do not use default values blindly. First identify whether the plate is simply supported or clamped.
+            </div>
+            <h3>Coefficient Lookup</h3>
+            <div class="notice">
+              Do not assume this lookup covers all cases. If the boundary condition or a/b is not exactly listed, use the PPT/table manually and enter custom k1/k2.
+            </div>
+            <div class="fields three">
+              <div>
+                <label>boundary condition</label>
+                <select id="plateLookupBoundary">
+                  <option value="clamped">clamped</option>
+                  <option value="simplySupported">simply supported</option>
+                </select>
+              </div>
+              <div>
+                <label>aspect ratio a/b</label>
+                <select id="plateLookupAspect">
+                  <option value="1.0">1.0</option>
+                  <option value="1.2">1.2</option>
+                  <option value="1.4">1.4</option>
+                  <option value="1.6">1.6</option>
+                  <option value="1.8">1.8</option>
+                  <option value="2.0">2.0</option>
+                  <option value="3.0">3.0</option>
+                  <option value="4.0">4.0</option>
+                  <option value="5.0">5.0</option>
+                  <option value="long" selected>long plate / strip</option>
+                </select>
+              </div>
+              <div>
+                <label>stress coefficient row</label>
+                <select id="plateLookupStressRow">
+                  <option value="k2">K2</option>
+                  <option value="k2p">K2'</option>
+                </select>
+              </div>
+              <div>
+                <label>apply lookup to k1/k2</label>
+                <button class="action secondary" id="applyPlateLookup" type="button">Apply coefficient lookup</button>
+              </div>
+            </div>
+            <div id="plateLookupResult" class="result"></div>
+            <div class="fields three">
+              <div><label>pressure p (MPa = N/mm²)</label><input id="plateP" type="number" step="any" value="0.1"></div>
+              <div><label>a (mm)</label><input id="plateA" type="number" step="any" value="3000"></div>
+              <div><label>b, smaller span (mm)</label><input id="plateB" type="number" step="any" value="750"></div>
+              <div><label>E (N/mm²)</label><input id="plateE" type="number" step="any" value="207000"></div>
+              <div><label>yield stress sigma_y (N/mm²)</label><input id="plateSy" type="number" step="any" value="235"></div>
+              <div><label>allowable stress factor</label><input id="plateAllowFactor" type="number" step="any" value="0.8"></div>
+              <div><label>k1 for deflection</label><input id="plateK1" type="number" step="any" value="0.0284"></div>
+              <div><label>k2 for stress</label><input id="plateK2" type="number" step="any" value="0.5"></div>
+              <div>
+                <label>deflection limit type</label>
+                <select id="defType">
+                  <option value="w_over_b">wmax / b <= value</option>
+                  <option value="w_over_t">wmax / t <= value</option>
+                  <option value="w_mm">wmax <= value mm</option>
+                </select>
+              </div>
+              <div><label>deflection limit value</label><input id="defLimit" type="number" step="any" value="0.0066667"></div>
+              <div>
+                <label>preset k values</label>
+                <select id="platePreset">
+                  <option value="clampedLong">Clamped long plate: k1=.0284, k2=.5</option>
+                  <option value="clamped2">Clamped a/b=2: k1=.0277, k2=.4974</option>
+                  <option value="simpleStrip">Simply supported long strip: k1=.1421, k2=.75</option>
+                  <option value="checkPPT">Check PPT/table first, then enter custom k1/k2</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcPlate">Calculate thickness</button>
+              <button class="action secondary" id="set2023Plate">Preset 2023-24 style</button>
+              <button class="action secondary" id="set2024Plate">Preset 2024-25 style</button>
+            </div>
+          </div>
+          <div class="panel span-5">
+            <h3>Formula</h3>
+            <div class="math-card compact">
+              <div class="math-line"><span class="math-label">Deflection</span><math><mrow><msub><mi>w</mi><mtext>max</mtext></msub><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><mfrac><mrow><mi>p</mi><msup><mi>b</mi><mn>4</mn></msup></mrow><mrow><mi>E</mi><msup><mi>t</mi><mn>3</mn></msup></mrow></mfrac></mrow></math></div>
+              <div class="math-line"><span class="math-label">t deflection</span><math><mrow><msub><mi>t</mi><mtext>def</mtext></msub><mo>=</mo><msup><mrow><mo>[</mo><mfrac><mrow><msub><mi>k</mi><mn>1</mn></msub><mi>p</mi><msup><mi>b</mi><mn>4</mn></msup></mrow><mrow><mi>E</mi><msub><mi>w</mi><mtext>allow</mtext></msub></mrow></mfrac><mo>]</mo></mrow><mfrac><mn>1</mn><mn>3</mn></mfrac></msup></mrow></math></div>
+              <div class="math-line"><span class="math-label">Stress</span><math><mrow><msub><mi>σ</mi><mtext>max</mtext></msub><mo>=</mo><msub><mi>k</mi><mn>2</mn></msub><mi>p</mi><msup><mrow><mo>(</mo><mfrac><mi>b</mi><mi>t</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></div>
+            </div>
+            <div class="formula">wmax = k1 p b^4 / (E t^3)
+t_deflection = [k1 p b^4 / (E w_allow)]^(1/3)
+if wmax/b <= r: w_allow = r b
+if wmax <= w_allow mm: use that w_allow directly
+if wmax/t <= r: t_deflection = [k1 p b^4 / (E r)]^(1/4)
+
+sigma_max = k2 p (b/t)^2
+t_stress = b sqrt(k2 p / sigma_allow)
+
+stress criterion:
+sigma_max <= allowable stress
+
+serviceability:
+wmax/b <= limit
+or wmax/t <= limit</div>
+          </div>
+          <div class="panel span-12">
+            <h3>Result</h3>
+            <div id="plateResult" class="result"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="bucklingTool" class="tool">
+        <div class="grid">
+          <div class="panel span-7">
+            <h3>Plate Buckling and Faulkner Effective Width</h3>
+            <div class="fields four">
+              <div><label>b, stiffener spacing (mm)</label><input id="buckB" type="number" step="any" value="980"></div>
+              <div><label>t (mm)</label><input id="buckT" type="number" step="any" value="16"></div>
+              <div><label>E (N/mm²)</label><input id="buckE" type="number" step="any" value="207000"></div>
+              <div><label>Poisson ratio nu</label><input id="buckNu" type="number" step="any" value="0.3"></div>
+              <div><label>yield stress sigma_y (N/mm²)</label><input id="buckSy" type="number" step="any" value="350"></div>
+              <div><label>K</label><input id="buckK" type="number" step="any" value="4"></div>
+              <div><label>design stress sigma_d (N/mm²)</label><input id="buckSd" type="number" step="any" value="150"></div>
+              <div><label>required FS for bmax</label><input id="buckFsReq" type="number" step="any" value="1.5"></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcBuckling">Calculate</button>
+              <button class="action secondary" id="solveBucklingB">Solve b from required FS</button>
+              <button class="action secondary" id="set2023Buckling">Preset 2023-24 Q3</button>
+              <button class="action secondary" id="set2024Buckling">Preset 2024-25 Q3</button>
+              <button class="action secondary" id="load2024Q3iBuckling">Solve 2024/25 Q3(i) b</button>
+            </div>
+          </div>
+          <div class="panel span-5">
+            <h3>Formula</h3>
+            <div class="math-card compact">
+              <div class="math-line"><span class="math-label">Buckling</span><math><mrow><msub><mi>σ</mi><mtext>cr</mtext></msub><mo>=</mo><mfrac><mrow><mi>K</mi><msup><mi>π</mi><mn>2</mn></msup><mi>E</mi></mrow><mrow><mn>12</mn><mo>(</mo><mn>1</mn><mo>-</mo><msup><mi>ν</mi><mn>2</mn></msup><mo>)</mo></mrow></mfrac><msup><mrow><mo>(</mo><mfrac><mi>t</mi><mi>b</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></div>
+              <div class="math-line"><span class="math-label">Faulkner</span><math><mrow><mfrac><msub><mi>σ</mi><mi>m</mi></msub><msub><mi>σ</mi><mi>y</mi></msub></mfrac><mo>=</mo><mfrac><mn>2</mn><mi>β</mi></mfrac><mo>-</mo><mfrac><mn>1</mn><msup><mi>β</mi><mn>2</mn></msup></mfrac></mrow></math></div>
+            </div>
+            <div class="formula">sigma_cr = K*pi^2*E/[12(1-nu^2)]*(t/b)^2
+FS_cr = sigma_cr / sigma_d
+
+beta = (b/t)*sqrt(sigma_y/E)
+Faulkner:
+sigma_m/sigma_y = be/b = 2/beta - 1/beta^2
+
+bmax = t*sqrt(K*pi^2*E/[12(1-nu^2)*FS*sigma_d])</div>
+          </div>
+          <div class="panel span-12">
+            <h3>K Helper for Simply Supported Plate Compressed in Short Edges</h3>
+            <div class="notice">
+              This helper is only for simply supported rectangular plates under uniaxial compression.
+              For clamped edges, long-edge compression, shear, or combined loading, use the correct K from the PPT/table.
+            </div>
+            <div class="fields four">
+              <div><label>a (mm)</label><input id="kHelpA" type="number" step="any" value="2850"></div>
+              <div><label>b (mm)</label><input id="kHelpB" type="number" step="any" value="800"></div>
+              <div><label>maximum half-wave m to test</label><input id="kHelpMMax" type="number" step="1" value="10"></div>
+              <div><label>force selected K into buckling calculator</label><select id="kHelpApply"><option value="no">no, just show K</option><option value="yes">yes, apply selected K</option></select></div>
+            </div>
+            <div class="actions">
+              <button class="action secondary" id="calcKHelper">Calculate best K</button>
+            </div>
+            <div id="kHelperResult" class="result"></div>
+          </div>
+          <div class="panel span-12">
+            <h3>Q3(i) Solve Stiffener Spacing b</h3>
+            <p class="small">Use this when the question asks for required stiffener spacing. It uses t, E, nu, K, design stress and required FS from the inputs above, then writes the calculated b back into the b input.</p>
+            <div id="bSolveResult" class="result"></div>
+          </div>
+          <div class="panel span-12">
+            <h3>Result</h3>
+            <div id="bucklingResult" class="result"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="columnTool" class="tool">
+        <div class="grid">
+          <div class="panel span-7">
+            <h3>Column Buckling of Stiffened Panel</h3>
+            <div class="fields three">
+              <div><label>Area A (mm²)</label><input id="colA" type="number" step="any" value="39600"></div>
+              <div><label>Second moment I (mm⁴)</label><input id="colI" type="number" step="any" value="6469320000"></div>
+              <div><label>Effective length Le (mm)</label><input id="colL" type="number" step="any" value="10000"></div>
+              <div><label>E (N/mm²)</label><input id="colE" type="number" step="any" value="207000"></div>
+              <div><label>yield stress sigma_y (N/mm²)</label><input id="colSy" type="number" step="any" value="235"></div>
+              <div><label>design stress sigma_d (N/mm²)</label><input id="colSd" type="number" step="any" value="150"></div>
+              <div><label>local buckling stress, optional (N/mm²)</label><input id="colLocal" type="number" step="any" value=""></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcColumn">Calculate</button>
+              <button class="action secondary" id="set2023Column">Preset 2023-24 column</button>
+              <button class="action secondary" id="set2024Column">Preset 2024-25 column</button>
+            </div>
+          </div>
+          <div class="panel span-5">
+            <h3>Formula</h3>
+            <div class="math-card compact">
+              <div class="math-line"><span class="math-label">Euler</span><math><mrow><msub><mi>σ</mi><mi>E</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>π</mi><mn>2</mn></msup><mi>E</mi><mi>I</mi></mrow><mrow><mi>A</mi><msubsup><mi>L</mi><mi>e</mi><mn>2</mn></msubsup></mrow></mfrac></mrow></math></div>
+              <div class="math-line"><span class="math-label">Rankine</span><math><mrow><mfrac><mn>1</mn><msub><mi>σ</mi><mi>c</mi></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><msub><mi>σ</mi><mi>E</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>σ</mi><mi>y</mi></msub></mfrac></mrow></math></div>
+            </div>
+            <div class="formula">sigma_E = pi^2 E I / (A Le^2)
+
+Rankine-Gordon:
+1/sigma_c = 1/sigma_E + 1/sigma_y
+
+P_collapse = sigma_control * A</div>
+          </div>
+          <div class="panel span-12">
+            <h3>Result</h3>
+            <div id="columnResult" class="result"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="barTool" class="tool">
+        <div class="grid">
+          <div class="panel span-8">
+            <h3>Common Free Joint with Fixed Supports</h3>
+            <p class="small">Each bar has one fixed support and one common free joint. Use mm, N, N/mm² internally. If exam gives m and kN, use the unit selectors.</p>
+            <div class="fields three">
+              <div>
+                <label>length input unit</label>
+                <select id="barLengthUnit">
+                  <option value="mm">mm</option>
+                  <option value="m">m</option>
+                </select>
+              </div>
+              <div>
+                <label>force input unit</label>
+                <select id="barForceUnit">
+                  <option value="N">N</option>
+                  <option value="kN">kN</option>
+                </select>
+              </div>
+              <div>
+                <label>bar input mode</label>
+                <select id="barInputMode">
+                  <option value="lengthAngle" selected>length L + angle alpha for each bar</option>
+                  <option value="coord">support coordinates + free joint</option>
+                </select>
+              </div>
+              <div>
+                <label>answer format</label>
+                <select id="barOutputMode">
+                  <option value="both">exam write-up: (i) to (iv)</option>
+                </select>
+              </div>
+              <div><label>rounding digits</label><input id="barDigits" type="number" value="5"></div>
+            </div>
+            <h3>External force at free joint</h3>
+            <div class="fields four">
+              <div><label>Fx</label><input id="barFx" type="number" step="any" value="10"></div>
+              <div><label>Fy</label><input id="barFy" type="number" step="any" value="0"></div>
+              <div><label>force magnitude P</label><input id="barP" type="number" step="any" value="10"></div>
+              <div><label>angle theta from +x (deg)</label><input id="barTheta" type="number" step="any" value="0"></div>
+            </div>
+            <div class="actions">
+              <button class="action secondary" id="forceToComponents">Set Fx/Fy from P/theta</button>
+            </div>
+            <h3 id="barFreeJointTitle">Free Joint / Node Number</h3>
+            <div class="fields three">
+              <div><label id="barFreeXLabel">free joint x (optional in L/alpha mode)</label><input id="barFreeX" type="number" step="any" value="0"></div>
+              <div><label id="barFreeYLabel">free joint y (optional in L/alpha mode)</label><input id="barFreeY" type="number" step="any" value="0"></div>
+              <div><label>free joint node number in full K</label><input id="barFreeNode" type="number" step="1" value="4"></div>
+            </div>
+            <h3>Bars</h3>
+            <p id="barModeHelp" class="small">Length-angle mode: enter each member length L and alpha measured from the support node to the free joint. Use negative alpha for clockwise/downward members. Set support node and free node to match the exam's full global matrix order.</p>
+            <table id="barTable">
+              <thead>
+                <tr>
+                  <th>Bar</th>
+                  <th>support node</th>
+                  <th>A (mm²)</th>
+                  <th>E (N/mm²)</th>
+                  <th id="barGeomCol1">L</th>
+                  <th id="barGeomCol2">alpha deg</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="actions">
+              <button class="action secondary" id="addBar">Add bar</button>
+              <button class="action secondary" id="presetBar2023">Preset 2023-24 Q4</button>
+              <button class="action secondary" id="presetBar2024">Preset 2024-25 pattern</button>
+              <button class="action secondary" id="presetBar2024Angle">Preset 2024-25 length-angle</button>
+              <button class="action" id="calcBars">Calculate FEM</button>
+            </div>
+          </div>
+          <div class="panel span-4">
+            <h3>Formula</h3>
+            <div class="math-card compact">
+              <div class="math-line"><span class="math-label">Stiffness</span><math><mrow><mi>k</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mi>A</mi></mrow><mi>L</mi></mfrac></mrow></math></div>
+              <div class="math-line"><span class="math-label">Extension</span><math><mrow><mi>Δ</mi><mi>L</mi><mo>=</mo><mi>c</mi><mi>u</mi><mo>+</mo><mi>s</mi><mi>v</mi></mrow></math></div>
+              <div class="math-line"><span class="math-label">Stress</span><math><mrow><mi>σ</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac></mrow></math></div>
+            </div>
+            <div class="formula">Ke = EA/L *
+[ c^2   cs  -c^2  -cs
+  cs    s^2 -cs   -s^2
+ -c^2  -cs   c^2   cs
+ -cs   -s^2  cs    s^2 ]
+
+For fixed support and common free joint:
+Kff = sum EA/L * [[c^2, cs], [cs, s^2]]
+delta = inverse(Kff) * F
+Full global K uses support-node and free-node DOFs:
+[u1, v1, u2, v2, ..., uF, vF]
+If the common free joint is not the last node, set its node number and each support node number before calculating.
+
+extension = c*u + s*v
+stress = E*extension/L</div>
+          </div>
+          <div class="panel span-12">
+            <h3>Result</h3>
+            <div id="barResult" class="result matrix"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="beamFrameTool" class="tool">
+        <div class="grid">
+          <div class="panel span-12">
+            <div class="notice">
+              Lecture 10 use: open this when the question has beam elements, rotations, bending moments, frame joints, rigid supports, or distributed load converted to equivalent nodal loads. If the members are pin-jointed and carry axial force only, use Pin-Jointed Bars instead.
+            </div>
+          </div>
+
+          <div class="panel span-6">
+            <h3>Plane Beam Element: Two-Span Beam</h3>
+            <p class="small">Matches Lecture 10 Example 2 style: rigid supports at nodes 1 and 3, point force/moment at node 2. Units are kN, m and kNm.</p>
+            <div class="fields three">
+              <div><label>EI (kN m^2)</label><input id="pbEI" type="number" step="any" value="24000"></div>
+              <div><label>L1, node 1 to 2 (m)</label><input id="pbL1" type="number" step="any" value="0.8"></div>
+              <div><label>L2, node 2 to 3 (m)</label><input id="pbL2" type="number" step="any" value="2.4"></div>
+              <div><label>Fy at node 2 (kN, up +)</label><input id="pbFy" type="number" step="any" value="-5"></div>
+              <div><label>Mz at node 2 (kNm, CCW +)</label><input id="pbM" type="number" step="any" value="0"></div>
+              <div><label>rounding digits</label><input id="pbDigits" type="number" step="1" value="5"></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcPlaneBeam">Calculate plane beam FEM</button>
+              <button class="action secondary" id="presetPlaneBeamEx2">Preset Lecture 10 Example 2</button>
+            </div>
+            <div id="planeBeamResult" class="result matrix"></div>
+          </div>
+
+          <div class="panel span-6">
+            <h3>Equivalent Nodal Load for UDL</h3>
+            <p class="small">Use when Lecture 10 converts a distributed transverse load to consistent nodal force and end moments. Take q positive in local +v; for downward load, enter q negative.</p>
+            <div class="fields three">
+              <div><label>q or p (kN/m)</label><input id="udlQ" type="number" step="any" value="-5"></div>
+              <div><label>element length L (m)</label><input id="udlL" type="number" step="any" value="2"></div>
+              <div><label>rounding digits</label><input id="udlDigits" type="number" step="1" value="5"></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcUdlLoads">Calculate equivalent nodal loads</button>
+            </div>
+            <div id="udlResult" class="result"></div>
+          </div>
+
+          <div class="panel span-8">
+            <h3>General Beam / Frame Element: Fixed Supports with One Free Joint</h3>
+            <p class="small">Matches Lecture 10 Example 4 style: frame ABC with fixed nodes 1 and 3, free joint node 2. Each node has [u, v, theta]. Units are kN, m and kNm.</p>
+            <div class="fields three">
+              <div><label>E (kN/m^2)</label><input id="gfE" type="number" step="any" value="210000000"></div>
+              <div><label>A (m^2)</label><input id="gfA" type="number" step="any" value="0.01"></div>
+              <div><label>I (m^4)</label><input id="gfI" type="number" step="any" value="0.00008"></div>
+              <div><label>Element 1 L, node 1 to 2 (m)</label><input id="gfL1" type="number" step="any" value="2.5"></div>
+              <div><label>Element 1 alpha (deg)</label><input id="gfA1" type="number" step="any" value="90"></div>
+              <div><label>Element 2 L, node 2 to 3 (m)</label><input id="gfL2" type="number" step="any" value="2.5"></div>
+              <div><label>Element 2 alpha (deg)</label><input id="gfA2" type="number" step="any" value="0"></div>
+              <div><label>Fx at node 2 (kN)</label><input id="gfFx" type="number" step="any" value="0"></div>
+              <div><label>Fy at node 2 (kN)</label><input id="gfFy" type="number" step="any" value="-10"></div>
+              <div><label>Mz at node 2 (kNm)</label><input id="gfM" type="number" step="any" value="15"></div>
+              <div><label>rounding digits</label><input id="gfDigits" type="number" step="1" value="5"></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcGeneralFrame">Calculate frame FEM</button>
+              <button class="action secondary" id="presetFrameEx4">Preset Lecture 10 Example 4</button>
+            </div>
+            <div id="generalFrameResult" class="result matrix"></div>
+          </div>
+
+          <div class="panel span-4">
+            <h3>Lecture 10 Formula Card</h3>
+            <div class="formula">Plane beam local DOF:
+[v_i, theta_i, v_j, theta_j]
+
+K_beam = EI/L^3 *
+[ 12    6L   -12    6L
+  6L   4L^2  -6L   2L^2
+ -12   -6L    12   -6L
+  6L   2L^2  -6L   4L^2 ]
+
+General frame local DOF:
+[u_i, v_i, theta_i, u_j, v_j, theta_j]
+
+K_frame = axial EA/L part + bending EI part.
+
+Transformation:
+u_local = c u_global + s v_global
+v_local = -s u_global + c v_global
+K_global = T^T K_local T
+
+UDL consistent load:
+f_i = qL/2
+m_i = qL^2/12
+f_j = qL/2
+m_j = -qL^2/12</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="unitTool" class="tool">
+        <div class="grid">
+          <div class="panel span-6">
+            <h3>Unit Converter</h3>
+            <div class="fields three">
+              <div><label>length in m</label><input id="convM" type="number" step="any" value="2.5"></div>
+              <div><label>length in mm</label><input id="convMm" type="number" step="any" value="2500"></div>
+              <div><label>stress MPa = N/mm²</label><input id="convMpa" type="number" step="any" value="235"></div>
+              <div><label>force in kN</label><input id="convKn" type="number" step="any" value="20"></div>
+              <div><label>force in N</label><input id="convN" type="number" step="any" value="20000"></div>
+              <div><label>mass in tonnes</label><input id="convTonnes" type="number" step="any" value="16"></div>
+            </div>
+            <div class="actions">
+              <button class="action secondary" id="convFromM">m → mm</button>
+              <button class="action secondary" id="convFromMm">mm → m</button>
+              <button class="action secondary" id="convFromKn">kN → N</button>
+              <button class="action secondary" id="convFromN">N → kN</button>
+              <button class="action secondary" id="convTonnesForce">tonnes → kN force</button>
+            </div>
+            <div id="unitResult" class="result"></div>
+          </div>
+
+          <div class="panel span-6">
+            <h3>Angle and Force Components</h3>
+            <div class="fields three">
+              <div><label>dx (same unit as dy)</label><input id="angDx" type="number" step="any" value="4"></div>
+              <div><label>dy</label><input id="angDy" type="number" step="any" value="3"></div>
+              <div><label>force P</label><input id="angP" type="number" step="any" value="20"></div>
+              <div><label>theta from +x (deg)</label><input id="angTheta" type="number" step="any" value="45"></div>
+              <div><label>force sign x</label><select id="angSignX"><option value="1">+x</option><option value="-1">-x</option></select></div>
+              <div><label>force sign y</label><select id="angSignY"><option value="1">+y</option><option value="-1">-y</option></select></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcAngleHelper">Calculate c/s/L and Fx/Fy</button>
+            </div>
+            <div id="angleMath" class="result-math"></div>
+            <div id="angleResult" class="result"></div>
+          </div>
+
+          <div class="panel span-12">
+            <h3>Exam Unit Rules</h3>
+            <div class="formula">Recommended consistent system:
+length: mm
+area: mm^2
+second moment: mm^4
+stress: N/mm^2 = MPa
+force: N
+moment: N mm
+
+Common conversions:
+1 m = 1000 mm
+1 kN = 1000 N
+1 tonne force = 1000 * 9.81 N = 9.81 kN
+1 GPa = 1000 N/mm^2
+1 MPa = 1 N/mm^2</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="advancedTool" class="tool">
+        <div class="grid">
+          <div class="panel span-12">
+            <div class="notice">
+              Exam use: Do not open this module for normal Q3 plate buckling. Use Advanced only if the question explicitly says grillage collapse, square hollow column, framing comparison, biaxial stiffened-plate compression, or Q-beta curve.
+            </div>
+          </div>
+          <div class="panel span-6">
+            <h3>Stiffened Plate Compression</h3>
+            <p class="small">Use for Lecture 19 style longitudinal/transverse ultimate strength checks. Confirm the exact interaction equation if the paper prints one.</p>
+            <div class="fields three">
+              <div><label>a, transverse panel length (mm)</label><input id="spcA" type="number" step="any" value="2500"></div>
+              <div><label>b, stiffener spacing (mm)</label><input id="spcB" type="number" step="any" value="700"></div>
+              <div><label>plate thickness t (mm)</label><input id="spcT" type="number" step="any" value="20"></div>
+              <div><label>E (N/mm^2)</label><input id="spcE" type="number" step="any" value="207000"></div>
+              <div><label>yield stress sigma_y (N/mm^2)</label><input id="spcSy" type="number" step="any" value="330"></div>
+              <div><label>design longitudinal stress sigma_x (N/mm^2)</label><input id="spcSx" type="number" step="any" value="150"></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcSPC">Calculate compression interaction</button>
+            </div>
+            <div id="spcResult" class="result"></div>
+          </div>
+
+          <div class="panel span-6">
+            <h3>Plastic Grillage Collapse</h3>
+            <p class="small">Checks local and overall collapse mechanism loads, then reports the lower controlling collapse load.</p>
+            <div class="fields three">
+              <div><label>plastic moment Mp (Nmm)</label><input id="grMp" type="number" step="any" value="122625000"></div>
+              <div><label>span L (mm)</label><input id="grL" type="number" step="any" value="2500"></div>
+              <div><label>target ultimate load Wp (N), optional</label><input id="grTarget" type="number" step="any" value="392400"></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcGrillage">Calculate grillage collapse</button>
+            </div>
+            <div id="grillageResult" class="result"></div>
+          </div>
+
+          <div class="panel span-6">
+            <h3>Square Hollow Column Collapse</h3>
+            <p class="small">Compares local plate buckling with Rankine-Gordon column buckling for square hollow sections.</p>
+            <div class="fields three">
+              <div><label>outer side B (mm)</label><input id="shB" type="number" step="any" value="1400"></div>
+              <div><label>plate thickness t (mm)</label><input id="shT" type="number" step="any" value="12"></div>
+              <div><label>effective length Le (mm)</label><input id="shL" type="number" step="any" value="13000"></div>
+              <div><label>E (N/mm^2)</label><input id="shE" type="number" step="any" value="207000"></div>
+              <div><label>yield stress sigma_y (N/mm^2)</label><input id="shSy" type="number" step="any" value="235"></div>
+              <div><label>Poisson ratio nu</label><input id="shNu" type="number" step="any" value="0.3"></div>
+              <div><label>local plate K</label><input id="shK" type="number" step="any" value="4"></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcSquareHollow">Calculate square hollow collapse</button>
+            </div>
+            <div id="squareHollowResult" class="result"></div>
+          </div>
+
+          <div class="panel span-6">
+            <h3>Longitudinal vs Transverse Framing</h3>
+            <p class="small">Quick proof helper for why closer longitudinal spacing gives higher plate buckling resistance.</p>
+            <div class="fields three">
+              <div><label>longitudinal framing breadth b_long (mm)</label><input id="frLongB" type="number" step="any" value="700"></div>
+              <div><label>transverse framing breadth b_trans (mm)</label><input id="frTransB" type="number" step="any" value="1400"></div>
+              <div><label>plate thickness t (mm)</label><input id="frT" type="number" step="any" value="12"></div>
+              <div><label>E (N/mm^2)</label><input id="frE" type="number" step="any" value="207000"></div>
+              <div><label>Poisson ratio nu</label><input id="frNu" type="number" step="any" value="0.3"></div>
+              <div><label>K</label><input id="frK" type="number" step="any" value="4"></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcFraming">Compare framing</button>
+            </div>
+            <div id="framingResult" class="result"></div>
+          </div>
+
+          <div class="panel span-12">
+            <h3>Q-beta Curve Table</h3>
+            <p class="small">Generates a small copyable table for Faulkner-style Q(beta) = 2/beta - 1/beta^2, capped at 1 for stocky plates.</p>
+            <div class="fields four">
+              <div><label>beta min</label><input id="qbMin" type="number" step="any" value="0.8"></div>
+              <div><label>beta max</label><input id="qbMax" type="number" step="any" value="4"></div>
+              <div><label>number of points</label><input id="qbN" type="number" step="1" value="9"></div>
+              <div><label>rounding digits</label><input id="qbDigits" type="number" step="1" value="4"></div>
+            </div>
+            <div class="actions">
+              <button class="action" id="calcQBeta">Generate Q-beta table</button>
+            </div>
+            <div id="qbetaResult" class="result"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    document.documentElement.classList.add("js-enabled");
+
+    const $ = (id) => document.getElementById(id);
+    const num = (id) => {
+      const value = Number($(id).value);
+      return Number.isFinite(value) ? value : NaN;
+    };
+    const fmt = (x, digits = 5) => {
+      if (!Number.isFinite(x)) return "NaN";
+      if (Math.abs(x) >= 100000 || (Math.abs(x) > 0 && Math.abs(x) < 0.001)) return x.toExponential(5);
+      return Number(x.toFixed(digits)).toString();
+    };
+    const deg = (x) => x * Math.PI / 180;
+    const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+    const examRoutes = [
+      {
+        tool: "dashboardTool",
+        label: "Home PDF Shortcuts",
+        keywords: ["q1", "theory", "concept", "failure", "failure modes", "rational", "traditional", "ship motions", "rao", "small deflection", "beam vs bar", "k=4", "past paper", "answer", "formula", "ppt"]
+      },
+      {
+        tool: "flatbarTool",
+        label: "Q2 Wheel Load / Stiffener Trial",
+        keywords: ["q2", "wheel", "wheel load", "car deck", "plastic moment", "collapse", "flat bar", "angle", "t-bar", "scantling", "trial", "zp required"]
+      },
+      {
+        tool: "plateTool",
+        label: "Q2 Plate Pressure",
+        keywords: ["pressure", "uniform pressure", "plate thickness", "k1", "k2", "deflection", "stress criterion", "allowable stress"]
+      },
+      {
+        tool: "bucklingTool",
+        label: "Q3 Buckling / Faulkner",
+        keywords: ["q3", "buckling", "faulkner", "effective width", "post-buckling", "ultimate plate", "sigma cr", "sigma m", "k", "k value", "bmax"]
+      },
+      {
+        tool: "columnTool",
+        label: "Q3 Column Buckling",
+        keywords: ["column", "euler", "rankine", "rankine-gordon", "stiffened panel", "overall collapse", "local buckling"]
+      },
+      {
+        tool: "barTool",
+        label: "Q4 Pin-Jointed Bars",
+        keywords: ["q4", "bar", "pin-jointed", "stiffness matrix", "global k", "free joint", "displacement", "reaction", "extension", "stress"]
+      },
+      {
+        tool: "beamFrameTool",
+        label: "Lecture 10 Beam / Frame FEM",
+        keywords: ["lecture 10", "lecture10", "beam element", "plane beam", "frame element", "general beam", "rigid support", "rotation", "theta", "equivalent nodal", "distributed load", "udl", "joint moment"]
+      },
+      {
+        tool: "sectionTool",
+        label: "Section Z / Zp",
+        keywords: ["z", "zp", "section modulus", "plastic section", "shape factor", "elastic neutral axis", "eaa", "plastic neutral axis"]
+      },
+      {
+        tool: "advancedTool",
+        label: "Advanced Q2/Q3",
+        keywords: ["grillage", "square hollow", "framing comparison", "biaxial", "q-beta", "q beta", "longitudinal framing", "transverse framing"]
+      },
+      {
+        tool: "unitTool",
+        label: "Unit / K Helper",
+        keywords: ["unit", "tonne", "kn", "newton", "component", "cos", "sin", "angle", "k", "k helper", "half wave"]
+      }
+    ];
+
+    function faulknerRatio(beta) {
+      if (!Number.isFinite(beta) || beta <= 0) return NaN;
+      if (beta < 1) return 1;
+      return clamp(2 / beta - 1 / beta ** 2, 0, 1);
+    }
+
+    function plateBucklingStress(K, E, nu, t, b) {
+      return K * Math.PI ** 2 * E / (12 * (1 - nu ** 2)) * (t / b) ** 2;
+    }
+
+    function zeroMatrix(n) {
+      return Array.from({ length: n }, () => Array(n).fill(0));
+    }
+
+    function formatMatrix(M, digits = 5) {
+      return M.map((row) => `[${row.map((v) => fmt(v, digits)).join(", ")}]`).join("\n");
+    }
+
+    function transpose(M) {
+      return M[0].map((_, c) => M.map((row) => row[c]));
+    }
+
+    function matMul(A, B) {
+      return A.map((row) => B[0].map((_, c) => row.reduce((sum, value, k) => sum + value * B[k][c], 0)));
+    }
+
+    function matVec(A, x) {
+      return A.map((row) => row.reduce((sum, value, i) => sum + value * x[i], 0));
+    }
+
+    function solveLinear(A, b) {
+      const n = A.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let p = 0; p < n; p++) {
+        let max = p;
+        for (let r = p + 1; r < n; r++) {
+          if (Math.abs(M[r][p]) > Math.abs(M[max][p])) max = r;
+        }
+        if (Math.abs(M[max][p]) < 1e-14) throw new Error("Stiffness matrix is singular. Check supports and element layout.");
+        [M[p], M[max]] = [M[max], M[p]];
+        for (let r = p + 1; r < n; r++) {
+          const factor = M[r][p] / M[p][p];
+          for (let c = p; c <= n; c++) M[r][c] -= factor * M[p][c];
+        }
+      }
+      const x = Array(n).fill(0);
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = M[i][n];
+        for (let c = i + 1; c < n; c++) sum -= M[i][c] * x[c];
+        x[i] = sum / M[i][i];
+      }
+      return x;
+    }
+
+    function activeResultText() {
+      const active = document.querySelector("section.tool.active");
+      if (!active) return "";
+      const results = [...active.querySelectorAll(".result")]
+        .map((result) => (result.dataset.copyText || result.textContent).trim())
+        .filter(Boolean);
+      return results.length ? results.join("\n\n---\n\n") : active.innerText.trim();
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderWorkedResult(id, formulasHtml, answerText) {
+      const el = $(id);
+      el.dataset.copyText = answerText;
+      el.innerHTML = `
+        <div class="worked-answer">
+          <h4>Rendered formulas</h4>
+          <div class="math-card compact">${formulasHtml}</div>
+          <h4>Exam working text</h4>
+          <div class="formula">${escapeHtml(answerText)}</div>
+        </div>`;
+    }
+
+    function copyText(text) {
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text);
+        return;
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+
+    function setActiveTool(id) {
+      const target = document.getElementById(id);
+      if (!target || !target.classList.contains("tool")) return;
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tool === id));
+      document.querySelectorAll("section.tool").forEach((s) => s.classList.toggle("active", s.id === id));
+      const tab = [...document.querySelectorAll(".tab")].find((button) => button.dataset.tool === id);
+      $("pageTitle").textContent = tab ? tab.textContent : target.id;
+      history.replaceState(null, "", `#${id}`);
+      window.requestAnimationFrame(() => {
+        target.scrollIntoView({ block: "start", behavior: "auto" });
+      });
+    }
+
+    function routeMatches(query) {
+      const q = query.trim().toLowerCase().replace(/\s+/g, " ");
+      if (!q) return [];
+      return examRoutes
+        .map((route) => {
+          let score = 0;
+          for (const keyword of route.keywords) {
+            const k = keyword.toLowerCase();
+            if (q === k) score += 8;
+            else if (q.includes(k)) score += 5;
+            else if (k.includes(q) && q.length >= 2) score += 2;
+          }
+          return { ...route, score };
+        })
+        .filter((route) => route.score > 0)
+        .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
+    }
+
+    function renderRouteHits(query) {
+      const box = $("routeHits");
+      const matches = routeMatches(query).slice(0, 5);
+      box.innerHTML = "";
+      box.classList.toggle("active", matches.length > 0);
+      if (!matches.length) return;
+
+      const label = document.createElement("span");
+      label.className = "route-label";
+      label.textContent = "Press Enter for first match:";
+      box.appendChild(label);
+
+      for (const match of matches) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "route-button";
+        button.dataset.jump = match.tool;
+        button.textContent = match.label;
+        box.appendChild(button);
+      }
+    }
+
+    function clearActiveTool() {
+      const active = document.querySelector("section.tool.active");
+      if (!active) return;
+
+      active.querySelectorAll('input[type="number"]').forEach((input) => {
+        input.value = "";
+      });
+      active.querySelectorAll('input:not([type]), input[type="text"], input[type="search"]').forEach((input) => {
+        input.value = "";
+      });
+      active.querySelectorAll("textarea").forEach((area) => {
+        area.value = "";
+      });
+      active.querySelectorAll(".result, .result-math").forEach((result) => {
+        result.dataset.copyText = "";
+        result.textContent = "";
+        result.innerHTML = "";
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      const clicked = event.target instanceof Element ? event.target : event.target.parentElement;
+      if (!clicked) return;
+
+      const tab = clicked.closest(".tab[data-tool]");
+      if (tab) {
+        event.preventDefault();
+        setActiveTool(tab.dataset.tool);
+        return;
+      }
+
+      const jump = clicked.closest("[data-jump]");
+      if (jump) {
+        event.preventDefault();
+        setActiveTool(jump.dataset.jump);
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (id) setActiveTool(id);
+    });
+
+    if (window.location.hash) {
+      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (id) setActiveTool(id);
+    }
+
+    $("copyActiveResult").addEventListener("click", () => {
+      copyText(activeResultText());
+      $("copyActiveResult").textContent = "Copied";
+      setTimeout(() => $("copyActiveResult").textContent = "Copy active result", 900);
+    });
+
+    $("clearActiveTool").addEventListener("click", () => {
+      clearActiveTool();
+      $("clearActiveTool").textContent = "Cleared";
+      setTimeout(() => $("clearActiveTool").textContent = "Clear current module", 900);
+    });
+
+    $("globalSearch").addEventListener("input", () => {
+      const q = $("globalSearch").value.trim().toLowerCase();
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("match"));
+      renderRouteHits(q);
+      if (!q) return;
+      for (const panel of document.querySelectorAll(".panel")) {
+        if (panel.innerText.toLowerCase().includes(q)) panel.classList.add("match");
+      }
+    });
+
+    $("globalSearch").addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      const first = routeMatches($("globalSearch").value)[0];
+      if (!first) return;
+      event.preventDefault();
+      setActiveTool(first.tool);
+    });
+
+    function rectRow(part = "", b = "", h = "", y = "") {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input value="${part}"></td>
+        <td><input type="number" step="any" value="${b}"></td>
+        <td><input type="number" step="any" value="${h}"></td>
+        <td><input type="number" step="any" value="${y}"></td>
+        <td><button class="action danger" type="button">Remove</button></td>
+      `;
+      tr.querySelector("button").addEventListener("click", () => tr.remove());
+      $("rectTable").querySelector("tbody").appendChild(tr);
+    }
+
+    function getRects() {
+      return [...$("rectTable").querySelectorAll("tbody tr")].map((tr) => {
+        const cells = tr.querySelectorAll("input");
+        const b = Number(cells[1].value);
+        const h = Number(cells[2].value);
+        const y = Number(cells[3].value);
+        return { part: cells[0].value || "part", b, h, y, y0: y - h / 2, y1: y + h / 2, A: b * h };
+      }).filter((r) => r.b > 0 && r.h > 0 && Number.isFinite(r.y));
+    }
+
+    function findEAA(rects, totalArea) {
+      const edges = [...new Set(rects.flatMap((r) => [r.y0, r.y1]))].sort((a, b) => a - b);
+      const half = totalArea / 2;
+      let areaBelow = 0;
+      for (let i = 0; i < edges.length - 1; i++) {
+        const y0 = edges[i], y1 = edges[i + 1];
+        const width = rects.reduce((sum, r) => sum + (r.y0 < y1 && r.y1 > y0 ? r.b : 0), 0);
+        const sliceArea = width * (y1 - y0);
+        if (areaBelow + sliceArea >= half && width > 0) {
+          return y0 + (half - areaBelow) / width;
+        }
+        areaBelow += sliceArea;
+      }
+      return edges[0] || 0;
+    }
+
+    function zPlasticForRect(r, yE) {
+      const b = r.b, y0 = r.y0, y1 = r.y1;
+      if (y1 <= yE) return b * (yE * (y1 - y0) - (y1 * y1 - y0 * y0) / 2);
+      if (y0 >= yE) return b * ((y1 * y1 - y0 * y0) / 2 - yE * (y1 - y0));
+      return b * ((yE - y0) ** 2 + (y1 - yE) ** 2) / 2;
+    }
+
+    function sectionProps(rects) {
+      const A = rects.reduce((s, r) => s + r.A, 0);
+      const ybar = rects.reduce((s, r) => s + r.A * r.y, 0) / A;
+      const top = Math.max(...rects.map((r) => r.y1));
+      const bottom = Math.min(...rects.map((r) => r.y0));
+      const I = rects.reduce((s, r) => s + r.b * r.h ** 3 / 12 + r.A * (r.y - ybar) ** 2, 0);
+      const yTop = top - ybar;
+      const yBot = ybar - bottom;
+      const ymax = Math.max(yTop, yBot);
+      const Z = I / ymax;
+      const yEAA = findEAA(rects, A);
+      const Zp = rects.reduce((s, r) => s + zPlasticForRect(r, yEAA), 0);
+      return { A, ybar, top, bottom, I, yTop, yBot, ymax, Z, Ztop: I / yTop, Zbot: I / yBot, yEAA, Zp, phi: Zp / Z };
+    }
+
+    function calcSection() {
+      const rects = getRects();
+      if (!rects.length) {
+        $("sectionResult").textContent = "Add at least one valid rectangle.";
+        return;
+      }
+      const props = sectionProps(rects);
+      const partRows = rects.map((r) => `${r.part}: A = ${fmt(r.A)} mm^2, centroid y = ${fmt(r.y)} mm, y0 = ${fmt(r.y0)} mm, y1 = ${fmt(r.y1)} mm.`).join("\n");
+      const answer =
+`Section property calculation
+
+Given:
+The section is split into rectangles measured from the same bottom reference line.
+${partRows}
+
+1. Area and elastic neutral axis
+Total area:
+A = sum(A_i) = ${fmt(props.A)} mm^2.
+
+Elastic neutral axis:
+ybar = sum(A_i y_i) / sum(A_i) = ${fmt(props.ybar)} mm from the bottom reference.
+
+2. Second moment of area and elastic section modulus
+Using the parallel-axis theorem:
+I_NA = sum[I_i + A_i(y_i - ybar)^2] = ${fmt(props.I)} mm^4.
+
+Distance to top fibre = ${fmt(props.top - props.ybar)} mm.
+Distance to bottom fibre = ${fmt(props.ybar - props.bottom)} mm.
+
+Z_top = I_NA / distance to top fibre = ${fmt(props.Ztop)} mm^3.
+Z_bottom = I_NA / distance to bottom fibre = ${fmt(props.Zbot)} mm^3.
+The controlling elastic section modulus is the smaller value:
+Z = ${fmt(props.Z)} mm^3.
+
+3. Plastic neutral axis and plastic section modulus
+The equal-area axis is located where the area above the axis equals the area below the axis.
+y_EAA = ${fmt(props.yEAA)} mm.
+
+The plastic section modulus is:
+Zp = sum(A_i |y_i - y_EAA|) = ${fmt(props.Zp)} mm^3.
+
+4. Shape factor
+phi = Zp / Z = ${fmt(props.Zp)} / ${fmt(props.Z)} = ${fmt(props.phi)}.
+
+Conclusion:
+For bending about this axis, the first-yield moment is My = sigma_y Z and the fully plastic moment is Mp = sigma_y Zp. The shape factor shows the reserve bending capacity after first yield.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Area</span><math><mrow><mi>A</mi><mo>=</mo><mo>&#x2211;</mo><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mn>${fmt(props.A)}</mn><mtext>&nbsp;mm^2</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Elastic NA</span><math><mrow><mover><mi>y</mi><mo>&#xAF;</mo></mover><mo>=</mo><mfrac><mrow><mo>&#x2211;</mo><msub><mi>A</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><mo>&#x2211;</mo><msub><mi>A</mi><mi>i</mi></msub></mrow></mfrac><mo>=</mo><mn>${fmt(props.ybar)}</mn><mtext>&nbsp;mm</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Parallel axis</span><math><mrow><mi>I</mi><mo>=</mo><mo>&#x2211;</mo><mo>(</mo><msub><mi>I</mi><mi>i</mi></msub><mo>+</mo><msub><mi>A</mi><mi>i</mi></msub><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>-</mo><mover><mi>y</mi><mo>&#xAF;</mo></mover><mo>)</mo></mrow><mn>2</mn></msup><mo>)</mo><mo>=</mo><mn>${fmt(props.I)}</mn><mtext>&nbsp;mm^4</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Elastic modulus</span><math><mrow><mi>Z</mi><mo>=</mo><mfrac><mi>I</mi><msub><mi>y</mi><mtext>max</mtext></msub></mfrac><mo>=</mo><mn>${fmt(props.Z)}</mn><mtext>&nbsp;mm^3</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Plastic modulus</span><math><mrow><msub><mi>Z</mi><mi>p</mi></msub><mo>=</mo><mo>&#x2211;</mo><msub><mi>A</mi><mi>i</mi></msub><mo>|</mo><msub><mi>y</mi><mi>i</mi></msub><mo>-</mo><msub><mi>y</mi><mtext>EAA</mtext></msub><mo>|</mo><mo>=</mo><mn>${fmt(props.Zp)}</mn><mtext>&nbsp;mm^3</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Shape factor</span><math><mrow><mi>&#x03C6;</mi><mo>=</mo><mfrac><msub><mi>Z</mi><mi>p</mi></msub><mi>Z</mi></mfrac><mo>=</mo><mn>${fmt(props.phi)}</mn></mrow></math></div>`;
+      renderWorkedResult("sectionResult", formulas, answer);
+    }
+
+    $("addRect").addEventListener("click", () => rectRow());
+    $("presetFlatBar").addEventListener("click", () => {
+      $("rectTable").querySelector("tbody").innerHTML = "";
+      rectRow("deck plate", 700, 10, 5);
+      rectRow("flat bar", 20, 150, 85);
+      calcSection();
+    });
+    $("presetSquareHollow").addEventListener("click", () => {
+      $("rectTable").querySelector("tbody").innerHTML = "";
+      rectRow("bottom plate", 1400, 11, 5.5);
+      rectRow("top plate", 1400, 11, 1394.5);
+      rectRow("left side", 11, 1378, 700);
+      rectRow("right side", 11, 1378, 700);
+      calcSection();
+    });
+    $("calcSection").addEventListener("click", calcSection);
+
+    function flatbarRects(deckT, spacing, depth, thickness) {
+      return [
+        { part: "deck plate", b: spacing, h: deckT, y: deckT / 2, y0: 0, y1: deckT, A: spacing * deckT },
+        { part: "flat bar", b: thickness, h: depth, y: deckT + depth / 2, y0: deckT, y1: deckT + depth, A: thickness * depth }
+      ];
+    }
+
+    function angleRects(deckT, spacing, depthH, legB, thickness, flangePosition = "freeEnd") {
+      const t = thickness;
+      const H = depthH;
+      const B = legB;
+
+      const rects = [
+        { part: "deck plate", b: spacing, h: deckT, y: deckT / 2, y0: 0, y1: deckT, A: spacing * deckT },
+        { part: "angle vertical leg", b: t, h: H, y: deckT + H / 2, y0: deckT, y1: deckT + H, A: t * H }
+      ];
+
+      const flangeWidth = Math.max(B - t, 0);
+      if (flangeWidth > 0) {
+        if (flangePosition === "freeEnd") {
+          rects.push({
+            part: "angle horizontal leg",
+            b: flangeWidth,
+            h: t,
+            y: deckT + H - t / 2,
+            y0: deckT + H - t,
+            y1: deckT + H,
+            A: flangeWidth * t
+          });
+        } else {
+          rects.push({
+            part: "angle horizontal leg",
+            b: flangeWidth,
+            h: t,
+            y: deckT + t / 2,
+            y0: deckT,
+            y1: deckT + t,
+            A: flangeWidth * t
+          });
+        }
+      }
+      return rects;
+    }
+
+    function angleCatalogueRects(deckT, spacing, As, cFromDeck) {
+      const y = deckT + cFromDeck;
+      return [
+        { part: "deck plate", b: spacing, h: deckT, y: deckT / 2, y0: 0, y1: deckT, A: spacing * deckT },
+        { part: "catalogue L-angle", b: As, h: 1, y, y0: y - 0.5, y1: y + 0.5, A: As }
+      ];
+    }
+
+    function tbarRects(deckT, spacing, depthH, flangeB, thickness, flangePosition = "freeEnd") {
+      const t = thickness;
+      const H = depthH;
+      const Bf = flangeB;
+      const rects = [
+        { part: "deck plate", b: spacing, h: deckT, y: deckT / 2, y0: 0, y1: deckT, A: spacing * deckT },
+        { part: "T-bar web", b: t, h: H, y: deckT + H / 2, y0: deckT, y1: deckT + H, A: t * H }
+      ];
+      const flangeWidth = Math.max(Bf - t, 0);
+      if (flangeWidth > 0) {
+        if (flangePosition === "deckSide") {
+          rects.push({ part: "T-bar flange", b: flangeWidth, h: t, y: deckT + t / 2, y0: deckT, y1: deckT + t, A: flangeWidth * t });
+        } else {
+          rects.push({ part: "T-bar flange", b: flangeWidth, h: t, y: deckT + H - t / 2, y0: deckT + H - t, y1: deckT + H, A: flangeWidth * t });
+        }
+      }
+      return rects;
+    }
+
+    function parseTrialList(text) {
+      return text
+        .split(/[\s,;]+/)
+        .map((x) => Number(x))
+        .filter((x) => Number.isFinite(x) && x > 0)
+        .sort((a, b) => a - b);
+    }
+
+    function calcFlatbar() {
+      const mass = num("fbMass");
+      const g = num("fbG");
+      const C = num("fbCollapseCoeff");
+      const L = num("fbSpan");
+      const sf = num("fbSF");
+      const sy = num("fbSy");
+      const deckT = num("fbDeckT");
+      const spacing = num("fbSpacing");
+      const depth = num("fbDepth");
+      const stiffenerType = $("fbStiffenerType").value;
+      const angleB = num("fbAngleB");
+      const angleFlangePosition = $("fbAngleFlangePosition").value;
+      const angleArea = num("fbAngleArea");
+      const angleC = num("fbAngleC");
+      const tbarB = num("fbTbarB");
+      const trials = parseTrialList($("fbTrials").value);
+      if (!trials.length) {
+        $("flatbarResult").textContent = "Enter at least one trial thickness.";
+        return;
+      }
+      const W = mass * 1000 * g;
+      const Wu = sf * W;
+      const MpReq = Wu * L / C;
+      const ZpReq = MpReq / sy;
+      let selected = null;
+      let out = "Given:\n";
+      out += `Wheel load mass = ${fmt(mass)} tonnes, g = ${fmt(g)} m/s^2, span L = ${fmt(L)} mm, safety factor = ${fmt(sf)}, yield stress sigma_y = ${fmt(sy)} N/mm^2.\n\n`;
+      out += "Formula and substitution:\n";
+      out += `Wheel load W = mass * 1000 * g = ${fmt(mass)} * 1000 * ${fmt(g)} = ${fmt(W)} N = ${fmt(W / 1000)} kN.\n`;
+      out += `Required ultimate load Wu = SF * W = ${fmt(sf)} * ${fmt(W)} = ${fmt(Wu)} N = ${fmt(Wu / 1000)} kN.\n`;
+      out += `For the plastic collapse mechanism, Wu = ${fmt(C)} Mp / L.\n`;
+      out += `Therefore Mp,req = Wu * L / ${fmt(C)} = ${fmt(Wu)} * ${fmt(L)} / ${fmt(C)} = ${fmt(MpReq)} Nmm = ${fmt(MpReq / 1e6)} kNm.\n`;
+      out += `Required plastic section modulus Zp,req = Mp,req / sigma_y = ${fmt(MpReq)} / ${fmt(sy)} = ${fmt(ZpReq)} mm^3.\n\n`;
+      const stiffenerLabel = {
+        flat: "Flat bar",
+        angle: "L-angle by rectangles",
+        angleCatalogue: "L-angle by catalogue As and c",
+        tbar: "T-bar by rectangles"
+      }[stiffenerType] || "Flat bar";
+      out += `Stiffener type = ${stiffenerLabel}\n`;
+      if (stiffenerType === "angle") {
+        out += `L-angle geometry: H = ${fmt(depth)} mm, B = ${fmt(angleB)} mm, trial thickness = t\n`;
+        out += `Angle is modelled as vertical leg t x H plus horizontal leg (B-t) x t to avoid double-counting the corner.\n`;
+        out += `Flange position = ${angleFlangePosition}\n`;
+      } else if (stiffenerType === "angleCatalogue") {
+        out += `Catalogue L-angle data: As = ${fmt(angleArea)} mm^2, c = ${fmt(angleC)} mm from deck surface\n`;
+        out += `Catalogue mode is for fast Zp checks when the PPT gives As and c. It is not a precise elastic I/Z model unless the section I is also given.\n`;
+      } else if (stiffenerType === "tbar") {
+        out += `T-bar geometry: H = ${fmt(depth)} mm, flange Bf = ${fmt(tbarB)} mm, trial thickness = t\n`;
+        out += `T-bar is modelled as web t x H plus flange (Bf-t) x t to avoid double-counting the web/flange overlap.\n`;
+        out += `Flange position = ${angleFlangePosition}\n`;
+      } else {
+        out += `Flat bar geometry: depth = ${fmt(depth)} mm, trial thickness = t\n`;
+      }
+      out += `\nTrials:\n`;
+      for (const t of trials) {
+        let rects;
+        if (stiffenerType === "angle") {
+          rects = angleRects(deckT, spacing, depth, angleB, t, angleFlangePosition);
+        } else if (stiffenerType === "angleCatalogue") {
+          rects = angleCatalogueRects(deckT, spacing, angleArea, angleC);
+        } else if (stiffenerType === "tbar") {
+          rects = tbarRects(deckT, spacing, depth, tbarB, t, angleFlangePosition);
+        } else {
+          rects = flatbarRects(deckT, spacing, depth, t);
+        }
+        const props = sectionProps(rects);
+        const ok = props.Zp >= ZpReq;
+        if (!selected && ok) selected = { t, props };
+        const trialName = stiffenerType === "angleCatalogue" ? `As/c with nominal t = ${fmt(t)} mm` : `t = ${fmt(t)} mm`;
+        out += `  ${trialName}: Zp = ${fmt(props.Zp)} mm^3, phi = ${fmt(props.phi)}, EAA y = ${fmt(props.yEAA)} mm -> ${ok ? "OK" : "NG"}\n`;
+      }
+      out += `\nConclusion:\n`;
+      if (selected) {
+        if (stiffenerType === "angleCatalogue") {
+          out += `The catalogue L-angle data satisfies Zp >= Zp,req.\n`;
+        } else {
+          out += `Minimum listed trial satisfying Zp >= Zp,req is ${fmt(selected.t)} mm.\n`;
+        }
+        out += `Use this wording: the selected trial is acceptable because its plastic section modulus is greater than the required plastic section modulus.`;
+      } else {
+        out += `No listed trial satisfies the required plastic section modulus. Add larger trial thicknesses.`;
+      }
+      const formulas = `
+        <div class="math-line"><span class="math-label">Wheel load</span><math><mrow><mi>W</mi><mo>=</mo><mi>m</mi><mo>&#x22C5;</mo><mn>1000</mn><mo>&#x22C5;</mo><mi>g</mi><mo>=</mo><mn>${fmt(W)}</mn><mtext>&nbsp;N</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Ultimate load</span><math><mrow><msub><mi>W</mi><mi>u</mi></msub><mo>=</mo><mi>SF</mi><mo>&#x22C5;</mo><mi>W</mi><mo>=</mo><mn>${fmt(Wu)}</mn><mtext>&nbsp;N</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Mechanism</span><math><mrow><msub><mi>W</mi><mi>u</mi></msub><mo>=</mo><mfrac><mrow><mn>${fmt(C)}</mn><msub><mi>M</mi><mi>p</mi></msub></mrow><mi>L</mi></mfrac></mrow></math></div>
+        <div class="math-line"><span class="math-label">Moment</span><math><mrow><msub><mi>M</mi><mrow><mi>p</mi><mo>,</mo><mtext>req</mtext></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>W</mi><mi>u</mi></msub><mi>L</mi></mrow><mn>${fmt(C)}</mn></mfrac><mo>=</mo><mn>${fmt(MpReq)}</mn><mtext>&nbsp;Nmm</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Section modulus</span><math><mrow><msub><mi>Z</mi><mrow><mi>p</mi><mo>,</mo><mtext>req</mtext></mrow></msub><mo>=</mo><mfrac><msub><mi>M</mi><mrow><mi>p</mi><mo>,</mo><mtext>req</mtext></mrow></msub><msub><mi>&#x03C3;</mi><mi>y</mi></msub></mfrac><mo>=</mo><mn>${fmt(ZpReq)}</mn><mtext>&nbsp;mm^3</mtext></mrow></math></div>`;
+      renderWorkedResult("flatbarResult", formulas, out);
+    }
+
+    $("calcFlatbar").addEventListener("click", calcFlatbar);
+    $("presetFlatbar2024").addEventListener("click", () => {
+      $("fbMass").value = 16; $("fbG").value = 9.81; $("fbCollapseCoeff").value = 8; $("fbSpan").value = 2500;
+      $("fbSF").value = 2.5; $("fbSy").value = 235; $("fbDeckT").value = 14; $("fbSpacing").value = 700;
+      $("fbStiffenerType").value = "flat"; $("fbDepth").value = 300; $("fbAngleB").value = 100; $("fbAngleFlangePosition").value = "freeEnd";
+      $("fbAngleArea").value = 2320; $("fbAngleC").value = 100; $("fbTbarB").value = 100;
+      $("fbTrials").value = "8, 9, 10, 10.5, 11, 12, 14, 16";
+      calcFlatbar();
+    });
+    $("presetAngle150x90").addEventListener("click", () => {
+      $("fbStiffenerType").value = "angle";
+      $("fbDepth").value = 150;
+      $("fbAngleB").value = 90;
+      $("fbAngleFlangePosition").value = "freeEnd";
+      $("fbAngleArea").value = 2320;
+      $("fbAngleC").value = 100;
+      $("fbTrials").value = "8, 9, 10, 11, 12";
+      calcFlatbar();
+    });
+    $("presetAngle200x100").addEventListener("click", () => {
+      $("fbStiffenerType").value = "angle";
+      $("fbDepth").value = 200;
+      $("fbAngleB").value = 100;
+      $("fbAngleFlangePosition").value = "freeEnd";
+      $("fbAngleArea").value = 2900;
+      $("fbAngleC").value = 130;
+      $("fbTrials").value = "8, 9, 10, 11, 12";
+      calcFlatbar();
+    });
+    $("presetAngleCatalogue").addEventListener("click", () => {
+      $("fbStiffenerType").value = "angleCatalogue";
+      $("fbAngleArea").value = 2320;
+      $("fbAngleC").value = 100;
+      $("fbTrials").value = "10";
+      calcFlatbar();
+    });
+    $("presetTbar").addEventListener("click", () => {
+      $("fbStiffenerType").value = "tbar";
+      $("fbDepth").value = 200;
+      $("fbTbarB").value = 100;
+      $("fbAngleFlangePosition").value = "freeEnd";
+      $("fbTrials").value = "8, 9, 10, 11, 12";
+      calcFlatbar();
+    });
+
+    const plateLookupData = {
+      "simplySupported_1.0": { label: "Simply supported a/b = 1.0", k1: 0.0444, k2: 0.2874, k2p: 0.2874, note: "From simply supported uniform pressure table, nu = 0.3." },
+      "simplySupported_1.2": { label: "Simply supported a/b = 1.2", k1: 0.0616, k2: 0.3762, k2p: 0.3006, note: "From simply supported uniform pressure table, nu = 0.3." },
+      "simplySupported_1.4": { label: "Simply supported a/b = 1.4", k1: 0.0770, k2: 0.4530, k2p: 0.3012, note: "From simply supported uniform pressure table, nu = 0.3." },
+      "simplySupported_1.6": { label: "Simply supported a/b = 1.6", k1: 0.0906, k2: 0.5172, k2p: 0.2952, note: "From simply supported uniform pressure table, nu = 0.3." },
+      "simplySupported_1.8": { label: "Simply supported a/b = 1.8", k1: 0.1017, k2: 0.5688, k2p: 0.2874, note: "From simply supported uniform pressure table, nu = 0.3." },
+      "simplySupported_2.0": { label: "Simply supported a/b = 2.0", k1: 0.1110, k2: 0.6102, k2p: 0.2784, note: "From simply supported uniform pressure table, nu = 0.3." },
+      "simplySupported_3.0": { label: "Simply supported a/b = 3.0", k1: 0.1335, k2: 0.7134, k2p: 0.2436, note: "From simply supported uniform pressure table, nu = 0.3." },
+      "simplySupported_4.0": { label: "Simply supported a/b = 4.0", k1: 0.1400, k2: 0.7410, k2p: 0.2304, note: "From simply supported uniform pressure table, nu = 0.3." },
+      "simplySupported_5.0": { label: "Simply supported a/b = 5.0", k1: 0.1417, k2: 0.7476, k2p: 0.2250, note: "From simply supported uniform pressure table, nu = 0.3." },
+      simplySupported_long: { label: "Simply supported long strip", k1: 0.1421, k2: 0.75, k2p: 0.2250, note: "From simply supported uniform pressure table, nu = 0.3. This is the infinity a/b column." },
+      clamped_long: { label: "Clamped long plate", k1: 0.0284, k2: 0.5, note: "Common PPT value for long clamped plate." },
+      "clamped_2.0": { label: "Clamped a/b = 2", k1: 0.0277, k2: 0.4974, note: "Use only when boundary condition and a/b match." }
+    };
+
+    function applyPlateLookup() {
+      const key = `${$("plateLookupBoundary").value}_${$("plateLookupAspect").value}`;
+      const row = plateLookupData[key];
+      const stressRow = $("plateLookupStressRow").value;
+      if (!row) {
+        $("plateLookupResult").textContent =
+`No stored coefficient for this boundary/aspect combination.
+Do not guess k1/k2. Use the lecture/PPT table and enter k1/k2 manually.
+
+Stored combinations:
+- simply supported a/b = 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 3.0, 4.0, 5.0, infinity
+- clamped long plate: k1 = 0.0284, k2 = 0.5
+- clamped a/b = 2: k1 = 0.0277, k2 = 0.4974`;
+        return;
+      }
+      const selectedK2 = stressRow === "k2p" && Number.isFinite(row.k2p) ? row.k2p : row.k2;
+      $("plateK1").value = row.k1;
+      $("plateK2").value = selectedK2;
+      $("plateLookupResult").textContent =
+`Applied coefficient lookup:
+${row.label}
+k1 = ${row.k1}
+stress coefficient used as k2 = ${selectedK2} (${stressRow === "k2p" && Number.isFinite(row.k2p) ? "K2'" : "K2"})
+K2 = ${row.k2}${Number.isFinite(row.k2p) ? `, K2' = ${row.k2p}` : ""}
+
+Reminder:
+${row.note}
+Do not assume this lookup covers all cases.
+If the boundary condition or a/b is not exactly listed, use the PPT/table manually.`;
+    }
+
+    function calcPlate() {
+      const p = num("plateP"), a = num("plateA"), b = num("plateB"), E = num("plateE"), sy = num("plateSy");
+      const allowFactor = num("plateAllowFactor"), k1 = num("plateK1"), k2 = num("plateK2"), limit = num("defLimit");
+      const sigmaAllow = allowFactor * sy;
+      const tStress = b * Math.sqrt(k2 * p / sigmaAllow);
+      let tDef;
+      let defText;
+      let defSubstitution;
+      if ($("defType").value === "w_over_b") {
+        const wAllow = limit * b;
+        tDef = Math.cbrt(k1 * p * b ** 4 / (E * wAllow));
+        defText = `wmax/b <= ${fmt(limit)} so w_allow = ${fmt(wAllow)} mm`;
+        defSubstitution = `t_deflection = [k1 p b^4 / (E w_allow)]^(1/3) = [${fmt(k1)} * ${fmt(p)} * ${fmt(b)}^4 / (${fmt(E)} * ${fmt(wAllow)})]^(1/3) = ${fmt(tDef)} mm`;
+      } else if ($("defType").value === "w_over_t") {
+        tDef = (k1 * p * b ** 4 / (E * limit)) ** 0.25;
+        defText = `wmax/t <= ${fmt(limit)}`;
+        defSubstitution = `Since wmax/t <= ${fmt(limit)}, k1 p b^4 / (E t^4) <= ${fmt(limit)}. Therefore t_deflection = [k1 p b^4 / (E * ${fmt(limit)})]^(1/4) = ${fmt(tDef)} mm`;
+      } else {
+        tDef = Math.cbrt(k1 * p * b ** 4 / (E * limit));
+        defText = `wmax <= ${fmt(limit)} mm`;
+        defSubstitution = `t_deflection = [k1 p b^4 / (E w_allow)]^(1/3) = [${fmt(k1)} * ${fmt(p)} * ${fmt(b)}^4 / (${fmt(E)} * ${fmt(limit)})]^(1/3) = ${fmt(tDef)} mm`;
+      }
+      const tReq = Math.max(tStress, tDef);
+      const alpha = a / b;
+      const defFormulaMath = $("defType").value === "w_over_t"
+        ? `<div class="math-line"><span class="math-label">Deflection thickness</span><math><mrow><msub><mi>t</mi><mtext>deflection</mtext></msub><mo>=</mo><msup><mrow><mo>[</mo><mfrac><mrow><msub><mi>k</mi><mn>1</mn></msub><mi>p</mi><msup><mi>b</mi><mn>4</mn></msup></mrow><mrow><mi>E</mi><mi>r</mi></mrow></mfrac><mo>]</mo></mrow><mfrac><mn>1</mn><mn>4</mn></mfrac></msup><mo>=</mo><mn>${fmt(tDef)}</mn><mtext>&nbsp;mm</mtext></mrow></math></div>`
+        : `<div class="math-line"><span class="math-label">Deflection thickness</span><math><mrow><msub><mi>t</mi><mtext>deflection</mtext></msub><mo>=</mo><msup><mrow><mo>[</mo><mfrac><mrow><msub><mi>k</mi><mn>1</mn></msub><mi>p</mi><msup><mi>b</mi><mn>4</mn></msup></mrow><mrow><mi>E</mi><msub><mi>w</mi><mtext>allow</mtext></msub></mrow></mfrac><mo>]</mo></mrow><mfrac><mn>1</mn><mn>3</mn></mfrac></msup><mo>=</mo><mn>${fmt(tDef)}</mn><mtext>&nbsp;mm</mtext></mrow></math></div>`;
+      const answer =
+`Important coefficient check:
+The boundary condition and aspect ratio must match the selected coefficients. Here k1 = ${fmt(k1)} and k2 = ${fmt(k2)}. The aspect ratio is a/b = ${fmt(a)} / ${fmt(b)} = ${fmt(alpha)}.
+
+Given:
+p = ${fmt(p)} N/mm^2, a = ${fmt(a)} mm, b = ${fmt(b)} mm, E = ${fmt(E)} N/mm^2, sigma_y = ${fmt(sy)} N/mm^2.
+Allowable stress = ${fmt(allowFactor)} sigma_y = ${fmt(allowFactor)} * ${fmt(sy)} = ${fmt(sigmaAllow)} N/mm^2.
+
+Strength criterion:
+sigma_max = k2 p (b/t)^2 <= sigma_allow.
+Rearranging gives t_stress = b sqrt(k2 p / sigma_allow).
+t_stress = ${fmt(b)} * sqrt(${fmt(k2)} * ${fmt(p)} / ${fmt(sigmaAllow)}) = ${fmt(tStress)} mm.
+
+Serviceability criterion:
+${defText}.
+Using wmax = k1 p b^4 / (E t^3):
+${defSubstitution}.
+
+Therefore:
+t_required = max(t_stress, t_deflection) = max(${fmt(tStress)}, ${fmt(tDef)}) = ${fmt(tReq)} mm.
+The selected plate thickness should be rounded up to a practical plate thickness and must satisfy both strength and deflection.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Aspect ratio</span><math><mrow><mi>&#x03B1;</mi><mo>=</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>=</mo><mn>${fmt(alpha)}</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Stress</span><math><mrow><msub><mi>&#x03C3;</mi><mtext>max</mtext></msub><mo>=</mo><msub><mi>k</mi><mn>2</mn></msub><mi>p</mi><msup><mrow><mo>(</mo><mfrac><mi>b</mi><mi>t</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></div>
+        <div class="math-line"><span class="math-label">Stress thickness</span><math><mrow><msub><mi>t</mi><mtext>stress</mtext></msub><mo>=</mo><mi>b</mi><msqrt><mfrac><mrow><msub><mi>k</mi><mn>2</mn></msub><mi>p</mi></mrow><msub><mi>&#x03C3;</mi><mtext>allow</mtext></msub></mfrac></msqrt><mo>=</mo><mn>${fmt(tStress)}</mn><mtext>&nbsp;mm</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Deflection</span><math><mrow><msub><mi>w</mi><mtext>max</mtext></msub><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><mfrac><mrow><mi>p</mi><msup><mi>b</mi><mn>4</mn></msup></mrow><mrow><mi>E</mi><msup><mi>t</mi><mn>3</mn></msup></mrow></mfrac></mrow></math></div>
+        ${defFormulaMath}
+        <div class="math-line"><span class="math-label">Required</span><math><mrow><msub><mi>t</mi><mtext>req</mtext></msub><mo>=</mo><mi>max</mi><mo>(</mo><msub><mi>t</mi><mtext>stress</mtext></msub><mo>,</mo><msub><mi>t</mi><mtext>deflection</mtext></msub><mo>)</mo><mo>=</mo><mn>${fmt(tReq)}</mn><mtext>&nbsp;mm</mtext></mrow></math></div>`;
+      renderWorkedResult("plateResult", formulas, answer);
+    }
+
+    $("platePreset").addEventListener("change", () => {
+      const v = $("platePreset").value;
+      if (v === "clampedLong") { $("plateK1").value = 0.0284; $("plateK2").value = 0.5; }
+      if (v === "clamped2") { $("plateK1").value = 0.0277; $("plateK2").value = 0.4974; }
+      if (v === "simpleStrip") { $("plateK1").value = 0.1421; $("plateK2").value = 0.75; }
+      if (v === "checkPPT") {
+        alert("Check the lecture/PPT table for k1 and k2 according to boundary condition and aspect ratio, then enter the values manually.");
+      }
+    });
+    $("applyPlateLookup").addEventListener("click", () => applyPlateLookup());
+    $("set2023Plate").addEventListener("click", () => {
+      $("plateP").value = 0.1; $("plateA").value = 3000; $("plateB").value = 750; $("plateE").value = 207000;
+      $("plateSy").value = 235; $("plateAllowFactor").value = 0.8; $("plateK1").value = 0.0284; $("plateK2").value = 0.5;
+      $("defType").value = "w_over_b"; $("defLimit").value = 1 / 150;
+      calcPlate();
+    });
+    $("set2024Plate").addEventListener("click", () => {
+      $("plateP").value = 0.15; $("plateA").value = 3400; $("plateB").value = 850; $("plateE").value = 207000;
+      $("plateSy").value = 235; $("plateAllowFactor").value = 0.85; $("plateK1").value = 0.1421; $("plateK2").value = 0.75;
+      $("defType").value = "w_over_t"; $("defLimit").value = 0.6;
+      calcPlate();
+    });
+    $("calcPlate").addEventListener("click", calcPlate);
+
+    function calcBuckling() {
+      const b = num("buckB"), t = num("buckT"), E = num("buckE"), nu = num("buckNu"), sy = num("buckSy"), K = num("buckK"), sd = num("buckSd"), fsReq = num("buckFsReq");
+      const sigmaCr = plateBucklingStress(K, E, nu, t, b);
+      const fsCr = sigmaCr / sd;
+      const beta = (b / t) * Math.sqrt(sy / E);
+      const ratio = faulknerRatio(beta);
+      const be = ratio * b;
+      const sigmaM = ratio * sy;
+      const fsUltimate = sigmaM / sd;
+      const increase = (sigmaM - sd) / sd * 100;
+      const bMax = t * Math.sqrt(K * Math.PI ** 2 * E / (12 * (1 - nu ** 2) * fsReq * sd));
+      const answer =
+`Given:
+b = ${fmt(b)} mm, t = ${fmt(t)} mm, E = ${fmt(E)} N/mm^2, nu = ${fmt(nu)}, K = ${fmt(K)}, sigma_y = ${fmt(sy)} N/mm^2 and design stress sigma_d = ${fmt(sd)} N/mm^2.
+
+Initial elastic plate buckling:
+sigma_cr = [K pi^2 E / 12(1 - nu^2)] (t/b)^2.
+Substituting the values gives sigma_cr = ${fmt(sigmaCr)} N/mm^2.
+The factor of safety against initial buckling is FS_cr = sigma_cr / sigma_d = ${fmt(sigmaCr)} / ${fmt(sd)} = ${fmt(fsCr)}.
+
+Maximum spacing for required initial-buckling safety factor:
+b_max = t sqrt[K pi^2 E / (12(1 - nu^2) FS sigma_d)].
+For FS = ${fmt(fsReq)}, b_max = ${fmt(bMax)} mm.
+
+Faulkner post-buckling / ultimate strength:
+beta = (b/t) sqrt(sigma_y/E) = (${fmt(b)} / ${fmt(t)}) sqrt(${fmt(sy)} / ${fmt(E)}) = ${fmt(beta)}.
+be/b = sigma_m/sigma_y = 2/beta - 1/beta^2 = ${fmt(ratio)}.
+Effective width be = ${fmt(ratio)} * ${fmt(b)} = ${fmt(be)} mm.
+Ultimate average collapse stress sigma_m = sigma_y(be/b) = ${fmt(sy)} * ${fmt(ratio)} = ${fmt(sigmaM)} N/mm^2.
+The ultimate safety factor is FS_ultimate = sigma_m / sigma_d = ${fmt(sigmaM)} / ${fmt(sd)} = ${fmt(fsUltimate)}.
+
+Conclusion:
+The plate can carry load beyond initial buckling, so the Faulkner effective-width method is used to estimate ultimate collapse. The stress increase from design stress to ultimate average collapse stress is ${fmt(increase)} %.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Buckling</span><math><mrow><msub><mi>&#x03C3;</mi><mtext>cr</mtext></msub><mo>=</mo><mfrac><mrow><mi>K</mi><msup><mi>&#x03C0;</mi><mn>2</mn></msup><mi>E</mi></mrow><mrow><mn>12</mn><mo>(</mo><mn>1</mn><mo>-</mo><msup><mi>&#x03BD;</mi><mn>2</mn></msup><mo>)</mo></mrow></mfrac><msup><mrow><mo>(</mo><mfrac><mi>t</mi><mi>b</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>${fmt(sigmaCr)}</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Initial FS</span><math><mrow><mi>FS</mi><mo>=</mo><mfrac><msub><mi>&#x03C3;</mi><mtext>cr</mtext></msub><msub><mi>&#x03C3;</mi><mi>d</mi></msub></mfrac><mo>=</mo><mn>${fmt(fsCr)}</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Slenderness</span><math><mrow><mi>&#x03B2;</mi><mo>=</mo><mfrac><mi>b</mi><mi>t</mi></mfrac><msqrt><mfrac><msub><mi>&#x03C3;</mi><mi>y</mi></msub><mi>E</mi></mfrac></msqrt><mo>=</mo><mn>${fmt(beta)}</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Faulkner</span><math><mrow><mfrac><msub><mi>b</mi><mi>e</mi></msub><mi>b</mi></mfrac><mo>=</mo><mfrac><msub><mi>&#x03C3;</mi><mi>m</mi></msub><msub><mi>&#x03C3;</mi><mi>y</mi></msub></mfrac><mo>=</mo><mfrac><mn>2</mn><mi>&#x03B2;</mi></mfrac><mo>-</mo><mfrac><mn>1</mn><msup><mi>&#x03B2;</mi><mn>2</mn></msup></mfrac><mo>=</mo><mn>${fmt(ratio)}</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Ultimate stress</span><math><mrow><msub><mi>&#x03C3;</mi><mi>m</mi></msub><mo>=</mo><msub><mi>&#x03C3;</mi><mi>y</mi></msub><mfrac><msub><mi>b</mi><mi>e</mi></msub><mi>b</mi></mfrac><mo>=</mo><mn>${fmt(sigmaM)}</mn><mtext>&nbsp;N/mm^2</mtext></mrow></math></div>`;
+      renderWorkedResult("bucklingResult", formulas, answer);
+    }
+
+    $("set2023Buckling").addEventListener("click", () => {
+      $("buckB").value = 980; $("buckT").value = 16; $("buckE").value = 207000; $("buckNu").value = 0.3;
+      $("buckSy").value = 350; $("buckK").value = 4; $("buckSd").value = 150; $("buckFsReq").value = 1.5;
+      calcBuckling();
+    });
+    $("set2024Buckling").addEventListener("click", () => {
+      $("buckB").value = 800; $("buckT").value = 15.5; $("buckE").value = 207000; $("buckNu").value = 0.3;
+      $("buckSy").value = 235; $("buckK").value = 4; $("buckSd").value = 96.5; $("buckFsReq").value = 1.5;
+      calcBuckling();
+    });
+
+    function solveBucklingSpacing() {
+      const t = num("buckT");
+      const E = num("buckE");
+      const nu = num("buckNu");
+      const K = num("buckK");
+      const sd = num("buckSd");
+      const fsReq = num("buckFsReq");
+      const sy = num("buckSy");
+      const sigmaRequired = fsReq * sd;
+      const bMax = t * Math.sqrt(K * Math.PI ** 2 * E / (12 * (1 - nu ** 2) * sigmaRequired));
+      $("buckB").value = fmt(bMax, 8);
+
+      const beta = (bMax / t) * Math.sqrt(sy / E);
+      const ratio = faulknerRatio(beta);
+      const sigmaM = ratio * sy;
+      const fsUltimate = sigmaM / sd;
+      const checkSigma = plateBucklingStress(K, E, nu, t, bMax);
+      const answer =
+`Question type:
+Find the required stiffener spacing b for initial plate buckling with a required safety factor.
+
+Given:
+t = ${fmt(t)} mm, E = ${fmt(E)} N/mm^2, nu = ${fmt(nu)}, K = ${fmt(K)}, design stress sigma_d = ${fmt(sd)} N/mm^2 and required FS = ${fmt(fsReq)}.
+
+Initial buckling requirement:
+FS = sigma_cr / sigma_d, therefore the required critical buckling stress is
+sigma_cr,required = FS * sigma_d = ${fmt(fsReq)} * ${fmt(sd)} = ${fmt(sigmaRequired)} N/mm^2.
+
+Using the elastic plate buckling formula:
+sigma_cr = [K pi^2 E / 12(1 - nu^2)] (t/b)^2.
+
+Rearranging for stiffener spacing:
+b = t sqrt[K pi^2 E / (12(1 - nu^2) sigma_cr,required)].
+
+Substitution:
+b = ${fmt(t)} sqrt[${fmt(K)} pi^2 * ${fmt(E)} / (12(1 - ${fmt(nu)}^2) * ${fmt(sigmaRequired)})]
+b = ${fmt(bMax)} mm.
+
+Check:
+With b = ${fmt(bMax)} mm, sigma_cr = ${fmt(checkSigma)} N/mm^2 and FS = ${fmt(checkSigma / sd)}.
+
+Conclusion:
+The maximum allowable stiffener spacing is b = ${fmt(bMax)} mm. Select a practical spacing not greater than this value.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Requirement</span><math><mrow><msub><mi>&#x03C3;</mi><mrow><mtext>cr</mtext><mo>,</mo><mtext>req</mtext></mrow></msub><mo>=</mo><mi>FS</mi><mo>&#x22C5;</mo><msub><mi>&#x03C3;</mi><mi>d</mi></msub><mo>=</mo><mn>${fmt(sigmaRequired)}</mn><mtext>&nbsp;N/mm^2</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Buckling</span><math><mrow><msub><mi>&#x03C3;</mi><mtext>cr</mtext></msub><mo>=</mo><mfrac><mrow><mi>K</mi><msup><mi>&#x03C0;</mi><mn>2</mn></msup><mi>E</mi></mrow><mrow><mn>12</mn><mo>(</mo><mn>1</mn><mo>-</mo><msup><mi>&#x03BD;</mi><mn>2</mn></msup><mo>)</mo></mrow></mfrac><msup><mrow><mo>(</mo><mfrac><mi>t</mi><mi>b</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></div>
+        <div class="math-line"><span class="math-label">Solve for b</span><math><mrow><mi>b</mi><mo>=</mo><mi>t</mi><msqrt><mfrac><mrow><mi>K</mi><msup><mi>&#x03C0;</mi><mn>2</mn></msup><mi>E</mi></mrow><mrow><mn>12</mn><mo>(</mo><mn>1</mn><mo>-</mo><msup><mi>&#x03BD;</mi><mn>2</mn></msup><mo>)</mo><msub><mi>&#x03C3;</mi><mrow><mtext>cr</mtext><mo>,</mo><mtext>req</mtext></mrow></msub></mrow></mfrac></msqrt><mo>=</mo><mn>${fmt(bMax)}</mn><mtext>&nbsp;mm</mtext></mrow></math></div>`;
+      renderWorkedResult("bSolveResult", formulas, answer);
+      return bMax;
+    }
+
+    $("solveBucklingB").addEventListener("click", solveBucklingSpacing);
+    $("load2024Q3iBuckling").addEventListener("click", () => {
+      $("buckT").value = 15.5;
+      $("buckE").value = 207000;
+      $("buckNu").value = 0.3;
+      $("buckSy").value = 235;
+      $("buckK").value = 4;
+      $("buckSd").value = 96.5;
+      $("buckFsReq").value = 1.5;
+      solveBucklingSpacing();
+      setActiveTool("bucklingTool");
+    });
+    $("calcBuckling").addEventListener("click", calcBuckling);
+
+    function calcKHelper() {
+      const a = num("kHelpA");
+      const b = num("kHelpB");
+      const maxM = Math.max(1, Math.floor(num("kHelpMMax")));
+      let rows = [];
+      let best = null;
+      for (let m = 1; m <= maxM; m++) {
+        const K = (m * b / a + a / (m * b)) ** 2;
+        rows.push({ m, K });
+        if (!best || K < best.K) best = { m, K };
+      }
+      if ($("kHelpApply").value === "yes" && best) {
+        $("buckK").value = fmt(best.K, 8);
+      }
+      const answer =
+`K coefficient check for a simply supported rectangular plate
+
+Given:
+a = ${fmt(a)} mm and b = ${fmt(b)} mm, therefore a/b = ${fmt(a / b)}.
+
+For a simply supported plate under uniaxial compression, the buckling coefficient for integer half-wave number m is:
+K(m) = (m b/a + a/(m b))^2.
+
+Substitution:
+${rows.map((r) => `m = ${r.m}: K = ${fmt(r.K)}`).join("\n")}
+
+The minimum value is obtained at m = ${best.m}.
+Therefore the selected buckling coefficient is K = ${fmt(best.K)}.
+
+Conclusion:
+K is not always exactly 4. It depends on boundary condition, aspect ratio, loading direction and buckling mode. This result should only be used for the simply supported uniaxial-compression case. For clamped plates or different loading cases, take K from the PPT/table.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Aspect ratio</span><math><mrow><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>=</mo><mn>${fmt(a / b)}</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Buckling coefficient</span><math><mrow><mi>K</mi><mo>(</mo><mi>m</mi><mo>)</mo><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mrow><mi>m</mi><mi>b</mi></mrow><mi>a</mi></mfrac><mo>+</mo><mfrac><mi>a</mi><mrow><mi>m</mi><mi>b</mi></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></div>
+        <div class="math-line"><span class="math-label">Selected</span><math><mrow><mi>K</mi><mo>=</mo><mn>${fmt(best.K)}</mn><mo>,</mo><mi>m</mi><mo>=</mo><mn>${best.m}</mn></mrow></math></div>`;
+      renderWorkedResult("kHelperResult", formulas, answer);
+    }
+    $("calcKHelper").addEventListener("click", calcKHelper);
+
+    function calcColumn() {
+      const A = num("colA");
+      const I = num("colI");
+      const L = num("colL");
+      const E = num("colE");
+      const sy = num("colSy");
+      const sd = num("colSd");
+      const local = num("colLocal");
+
+      const sigmaE = Math.PI ** 2 * E * I / (A * L ** 2);
+      const sigmaRG = 1 / (1 / sigmaE + 1 / sy);
+
+      const candidates = [
+        { name: "Rankine-Gordon column buckling", value: sigmaRG }
+      ];
+
+      if (Number.isFinite(local) && local > 0) {
+        candidates.push({ name: "Local buckling", value: local });
+      }
+
+      const controlling = candidates.reduce((a, b) => a.value < b.value ? a : b);
+      const fsEuler = sigmaE / sd;
+      const fsRG = sigmaRG / sd;
+      const pEuler = sigmaE * A;
+      const pRG = sigmaRG * A;
+      const pControl = controlling.value * A;
+
+      const answer =
+`Given:
+A = ${fmt(A)} mm^2, I = ${fmt(I)} mm^4, effective length Le = ${fmt(L)} mm, E = ${fmt(E)} N/mm^2, yield stress sigma_y = ${fmt(sy)} N/mm^2 and design stress sigma_d = ${fmt(sd)} N/mm^2.
+
+Euler column buckling:
+sigma_E = pi^2 E I / (A Le^2).
+Substituting the values gives sigma_E = ${fmt(sigmaE)} N/mm^2.
+Euler critical load = sigma_E A = ${fmt(sigmaE)} * ${fmt(A)} = ${fmt(pEuler)} N = ${fmt(pEuler / 1000)} kN.
+
+Rankine-Gordon correction:
+1/sigma_RG = 1/sigma_E + 1/sigma_y.
+Therefore sigma_RG = ${fmt(sigmaRG)} N/mm^2.
+The factor of safety based on Rankine-Gordon stress is FS_RG = sigma_RG / sigma_d = ${fmt(sigmaRG)} / ${fmt(sd)} = ${fmt(fsRG)}.
+Rankine-Gordon critical load = sigma_RG A = ${fmt(pRG)} N = ${fmt(pRG / 1000)} kN.
+
+Collapse mechanism check:
+${candidates.map(c => `- ${c.name}: ${fmt(c.value)} N/mm^2`).join("\n")}
+
+Conclusion:
+The controlling mode is ${controlling.name}. The controlling stress is ${fmt(controlling.value)} N/mm^2.
+Collapse load = sigma_control A = ${fmt(pControl)} N = ${fmt(pControl / 1000)} kN.
+In this course, calculate Euler stress first, then apply Rankine-Gordon to obtain the reported critical column buckling stress. If local buckling is also available, compare it with Rankine-Gordon and use the lower stress.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Euler stress</span><math><mrow><msub><mi>&#x03C3;</mi><mi>E</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>&#x03C0;</mi><mn>2</mn></msup><mi>E</mi><mi>I</mi></mrow><mrow><mi>A</mi><msubsup><mi>L</mi><mi>e</mi><mn>2</mn></msubsup></mrow></mfrac><mo>=</mo><mn>${fmt(sigmaE)}</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Rankine</span><math><mrow><mfrac><mn>1</mn><msub><mi>&#x03C3;</mi><mtext>RG</mtext></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><msub><mi>&#x03C3;</mi><mi>E</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>&#x03C3;</mi><mi>y</mi></msub></mfrac></mrow></math></div>
+        <div class="math-line"><span class="math-label">Critical stress</span><math><mrow><msub><mi>&#x03C3;</mi><mtext>RG</mtext></msub><mo>=</mo><mn>${fmt(sigmaRG)}</mn><mtext>&nbsp;N/mm^2</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Critical load</span><math><mrow><mi>P</mi><mo>=</mo><msub><mi>&#x03C3;</mi><mtext>control</mtext></msub><mi>A</mi><mo>=</mo><mn>${fmt(pControl)}</mn><mtext>&nbsp;N</mtext></mrow></math></div>`;
+      renderWorkedResult("columnResult", formulas, answer);
+    }
+    $("calcColumn").addEventListener("click", calcColumn);
+    $("set2023Column").addEventListener("click", () => {
+      $("colA").value = 12979.52;
+      $("colI").value = 37117078.079;
+      $("colL").value = 2940;
+      $("colE").value = 207000;
+      $("colSy").value = 350;
+      $("colSd").value = 150;
+      $("colLocal").value = "";
+      calcColumn();
+    });
+    $("set2024Column").addEventListener("click", () => {
+      $("colA").value = 10325;
+      $("colI").value = 19231397.61;
+      $("colL").value = 2850;
+      $("colE").value = 207000;
+      $("colSy").value = 235;
+      $("colSd").value = 96.5;
+      $("colLocal").value = "";
+      calcColumn();
+    });
+
+    function updateBarModeUI() {
+      const lengthUnit = $("barLengthUnit").value;
+      const isLengthAngle = $("barInputMode").value === "lengthAngle";
+      $("barGeomCol1").textContent = isLengthAngle ? `L (${lengthUnit})` : `support x (${lengthUnit})`;
+      $("barGeomCol2").textContent = isLengthAngle ? "alpha from support to free (deg)" : `support y (${lengthUnit})`;
+      $("barFreeJointTitle").textContent = isLengthAngle ? "Free Joint / Node Number" : "Free Joint Coordinates";
+      $("barFreeXLabel").textContent = isLengthAngle ? `free joint x (${lengthUnit}, optional)` : `free joint x (${lengthUnit})`;
+      $("barFreeYLabel").textContent = isLengthAngle ? `free joint y (${lengthUnit}, optional)` : `free joint y (${lengthUnit})`;
+      $("barModeHelp").textContent = isLengthAngle
+        ? "Length-angle mode: enter each member length L and alpha measured from the support node to the free joint. Use negative alpha for clockwise/downward members. The free joint x/y can stay 0 unless you want coordinates shown relative to another origin."
+        : "Coordinate mode: enter support x and support y for each member, plus the common free-joint coordinates. The tool calculates L, c, s and alpha from those coordinates.";
+    }
+
+    function barRow(name = "", A = "", E = "", xSupport = "", ySupport = "", supportNode = "") {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input value="${name}"></td>
+        <td><input type="number" step="1" value="${supportNode}"></td>
+        <td><input type="number" step="any" value="${A}"></td>
+        <td><input type="number" step="any" value="${E}"></td>
+        <td><input type="number" step="any" value="${xSupport}"></td>
+        <td><input type="number" step="any" value="${ySupport}"></td>
+        <td><button class="action danger" type="button">Remove</button></td>
+      `;
+      tr.querySelector("button").addEventListener("click", () => tr.remove());
+      $("barTable").querySelector("tbody").appendChild(tr);
+    }
+
+    function getBars() {
+      const lengthFactor = $("barLengthUnit").value === "m" ? 1000 : 1;
+      const xF = num("barFreeX") * lengthFactor;
+      const yF = num("barFreeY") * lengthFactor;
+      const mode = $("barInputMode").value;
+      const rows = [...$("barTable").querySelectorAll("tbody tr")];
+      const totalNodes = rows.length + 1;
+      let freeNode = Math.floor(num("barFreeNode"));
+      if (!Number.isFinite(freeNode) || freeNode < 1 || freeNode > totalNodes) {
+        freeNode = totalNodes;
+      }
+      $("barFreeNode").value = freeNode;
+      const supportNodePool = Array.from({ length: totalNodes }, (_, i) => i + 1).filter((node) => node !== freeNode);
+
+      return rows.map((tr, index) => {
+        const cells = tr.querySelectorAll("input");
+
+        let supportNode = Math.floor(Number(cells[1].value));
+        if (!Number.isFinite(supportNode) || supportNode < 1 || supportNode > totalNodes || supportNode === freeNode) {
+          supportNode = supportNodePool[index] || index + 1;
+        }
+        cells[1].value = supportNode;
+        const A = Number(cells[2].value);
+        const E = Number(cells[3].value);
+        let xS;
+        let yS;
+        let dx;
+        let dy;
+        let L;
+        let c;
+        let s;
+        let alpha;
+
+        if (mode === "lengthAngle") {
+          L = Number(cells[4].value) * lengthFactor;
+          alpha = Number(cells[5].value);
+          c = Math.cos(deg(alpha));
+          s = Math.sin(deg(alpha));
+          dx = c * L;
+          dy = s * L;
+          xS = xF - dx;
+          yS = yF - dy;
+        } else {
+          xS = Number(cells[4].value) * lengthFactor;
+          yS = Number(cells[5].value) * lengthFactor;
+          dx = xF - xS;
+          dy = yF - yS;
+          L = Math.hypot(dx, dy);
+          c = dx / L;
+          s = dy / L;
+          alpha = Math.atan2(dy, dx) * 180 / Math.PI;
+        }
+
+
+        return {
+          name: cells[0].value || `Bar ${index + 1}`,
+          A, E, xS, yS, xF, yF, dx, dy, L, alpha, c, s, supportNode, freeNode, totalNodes,
+          k: A * E / L
+        };
+      }).filter((b) =>
+        b.A > 0 &&
+        b.E > 0 &&
+        b.L > 0 &&
+        Number.isFinite(b.c) &&
+        Number.isFinite(b.s)
+      );
+    }
+
+    function barElementMatrix(b) {
+      const c2 = b.c * b.c;
+      const s2 = b.s * b.s;
+      const cs = b.c * b.s;
+      return [
+        [ b.k * c2,  b.k * cs, -b.k * c2, -b.k * cs],
+        [ b.k * cs,  b.k * s2, -b.k * cs, -b.k * s2],
+        [-b.k * c2, -b.k * cs,  b.k * c2,  b.k * cs],
+        [-b.k * cs, -b.k * s2,  b.k * cs,  b.k * s2]
+      ];
+    }
+
+    function assembleGlobalBarMatrix(bars) {
+      const freeNode = bars[0]?.freeNode || bars.length + 1;
+      const totalNodes = Math.max(...bars.map((b) => b.supportNode), freeNode, bars.length + 1);
+      const size = 2 * totalNodes;
+      const K = zeroMatrix(size);
+      bars.forEach((b) => {
+        const ke = barElementMatrix(b);
+        const s0 = 2 * (b.supportNode - 1);
+        const f0 = 2 * (freeNode - 1);
+        const dofs = [s0, s0 + 1, f0, f0 + 1];
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            K[dofs[r]][dofs[c]] += ke[r][c];
+          }
+        }
+      });
+      return { K, freeNode, totalNodes };
+    }
+
+    function calcBars() {
+      updateBarModeUI();
+      const bars = getBars();
+      if (!bars.length) {
+        $("barResult").textContent = "Add at least one valid bar.";
+        return;
+      }
+      const forceFactor = $("barForceUnit").value === "kN" ? 1000 : 1;
+      const Fx = num("barFx") * forceFactor;
+      const Fy = num("barFy") * forceFactor;
+      let k11 = 0, k12 = 0, k22 = 0;
+      for (const b of bars) {
+        k11 += b.k * b.c * b.c;
+        k12 += b.k * b.c * b.s;
+        k22 += b.k * b.s * b.s;
+      }
+      const det = k11 * k22 - k12 * k12;
+      if (Math.abs(det) < 1e-12) {
+        $("barResult").textContent = "Kff is singular. Check that the bars restrain both x and y movement.";
+        return;
+      }
+      const u = ( k22 * Fx - k12 * Fy) / det;
+      const v = (-k12 * Fx + k11 * Fy) / det;
+      const d = Math.max(0, Math.min(10, Number($("barDigits").value) || 5));
+      const global = assembleGlobalBarMatrix(bars);
+      const freeDofLabel = `u${global.freeNode}, v${global.freeNode}`;
+      const labels = [];
+      for (let i = 1; i <= global.totalNodes; i++) labels.push(`u${i}`, `v${i}`);
+
+      const memberRows = [];
+      const elementRows = [];
+      const extensionRows = [];
+      for (const b of bars) {
+        const ke = barElementMatrix(b);
+        const extension = b.c * u + b.s * v;
+        const stress = b.E * extension / b.L;
+        const axial = b.k * extension;
+        memberRows.push(`${b.name}: Node ${b.supportNode} to Node ${global.freeNode}, dx = ${fmt(b.dx, d)} mm, dy = ${fmt(b.dy, d)} mm, L = ${fmt(b.L, d)} mm, c = ${fmt(b.c, d)}, s = ${fmt(b.s, d)}, k = EA/L = ${fmt(b.k, d)} N/mm.`);
+        elementRows.push(`${b.name}, DOF order [u${b.supportNode}, v${b.supportNode}, u${global.freeNode}, v${global.freeNode}]:
+k_${b.name.replace(/\s+/g, "")} =
+${formatMatrix(ke, d)} N/mm`);
+        extensionRows.push(`${b.name}: delta = c u${global.freeNode} + s v${global.freeNode} = (${fmt(b.c, d)})(${fmt(u, d)}) + (${fmt(b.s, d)})(${fmt(v, d)}) = ${fmt(extension, d)} mm, so the member is ${extension >= 0 ? "in tension" : "in compression"}.
+N_${b.name.replace(/\s+/g, "")} = k delta = ${fmt(b.k, d)} * ${fmt(extension, d)} = ${fmt(axial, d)} N = ${fmt(axial / 1000, d)} kN.
+sigma_${b.name.replace(/\s+/g, "")} = E delta / L = ${fmt(stress, d)} N/mm^2.`);
+      }
+
+      const dFull = Array(global.K.length).fill(0);
+      const freeIndex = 2 * (global.freeNode - 1);
+      dFull[freeIndex] = u;
+      dFull[freeIndex + 1] = v;
+      const fFull = Array(global.K.length).fill(0);
+      fFull[freeIndex] = Fx;
+      fFull[freeIndex + 1] = Fy;
+      const reactions = global.K.map((row, r) => row.reduce((sum, value, c) => sum + value * dFull[c], 0) - fFull[r]);
+      const supportNodes = [...new Set(bars.map((b) => b.supportNode))].sort((a, b) => a - b);
+      const reactionRows = supportNodes.map((node) => {
+        const rx = reactions[2 * (node - 1)];
+        const ry = reactions[2 * (node - 1) + 1];
+        return `Node ${node}: R_x${node} = ${fmt(rx, d)} N = ${fmt(rx / 1000, d)} kN, R_y${node} = ${fmt(ry, d)} N = ${fmt(ry / 1000, d)} kN.`;
+      });
+      const sumSupportRx = supportNodes.reduce((sum, node) => sum + reactions[2 * (node - 1)], 0);
+      const sumSupportRy = supportNodes.reduce((sum, node) => sum + reactions[2 * (node - 1) + 1], 0);
+
+      let out = `Q4 Pin-jointed bar stiffness method
+
+I use N and mm in the calculation. The global displacement order is:
+[${labels.join(", ")}].
+The common free joint is Node ${global.freeNode}, so the unknown displacement vector is d_f = [${freeDofLabel}]^T.
+The fixed support degrees of freedom are removed when solving for the free-joint displacement.
+
+Member geometry and stiffness:
+For each bar, dx = x_free - x_support, dy = y_free - y_support, L = sqrt(dx^2 + dy^2), c = dx/L, s = dy/L and k = EA/L.
+The member axis is taken from the support node to the free joint. Positive extension means tension and negative extension means compression.
+${memberRows.join("\n")}
+
+(i) Overall stiffness matrix in the global coordinate system
+For a 2D pin-jointed bar element,
+k_e = (EA/L) * [[c^2, cs, -c^2, -cs], [cs, s^2, -cs, -s^2], [-c^2, -cs, c^2, cs], [-cs, -s^2, cs, s^2]].
+
+Substituting the values for each member gives:
+${elementRows.join("\n\n")}
+
+Assembling these element matrices in the global displacement order [${labels.join(", ")}] gives:
+K =
+${formatMatrix(global.K, d)}
+
+The entries in K are in N/mm.
+
+After applying the fixed support boundary conditions, the reduced stiffness matrix for [${freeDofLabel}] is:
+Kff = [[${fmt(k11, d)}, ${fmt(k12, d)}], [${fmt(k12, d)}, ${fmt(k22, d)}]] N/mm.
+
+(ii) Displacements at the free joint
+The load vector at the free joint is F_f = [${fmt(Fx, d)}, ${fmt(Fy, d)}]^T N.
+
+Solving Kff d_f = F_f:
+u${global.freeNode} = ${fmt(u, d)} mm
+v${global.freeNode} = ${fmt(v, d)} mm
+
+(iii) Reactions at the supports and equilibrium check
+The complete displacement vector is:
+d = [${dFull.map((value) => fmt(value, d)).join(", ")}]^T mm.
+
+The reactions are obtained from R = Kd - F:
+${reactionRows.join("\n")}
+
+Sum of support reactions plus external load:
+[${fmt(sumSupportRx + Fx, d)}, ${fmt(sumSupportRy + Fy, d)}] N.
+This is approximately [0, 0], therefore equilibrium of forces is satisfied.
+
+(iv) Extensions of the bar members
+Using delta_i = c_i u${global.freeNode} + s_i v${global.freeNode}, axial force N_i = k_i delta_i and stress sigma_i = E_i delta_i/L_i:
+${extensionRows.join("\n")}`;
+
+      const formulas = `
+        <div class="math-line"><span class="math-label">Length</span><math><mrow><mi>L</mi><mo>=</mo><msqrt><mrow><mi>Δ</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>Δ</mi><msup><mi>y</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></div>
+        <div class="math-line"><span class="math-label">Direction cosines</span><math><mrow><mi>c</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>x</mi></mrow><mi>L</mi></mfrac><mo>,</mo><mi>s</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>y</mi></mrow><mi>L</mi></mfrac></mrow></math></div>
+        <div class="math-line"><span class="math-label">Axial stiffness</span><math><mrow><mi>k</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mi>A</mi></mrow><mi>L</mi></mfrac></mrow></math></div>
+        <div class="math-line"><span class="math-label">Element matrix</span><math><mrow><msub><mi>K</mi><mi>e</mi></msub><mo>=</mo><mfrac><mrow><mi>E</mi><mi>A</mi></mrow><mi>L</mi></mfrac><mfenced><mtable><mtr><mtd><msup><mi>c</mi><mn>2</mn></msup></mtd><mtd><mi>c</mi><mi>s</mi></mtd><mtd><mo>-</mo><msup><mi>c</mi><mn>2</mn></msup></mtd><mtd><mo>-</mo><mi>c</mi><mi>s</mi></mtd></mtr><mtr><mtd><mi>c</mi><mi>s</mi></mtd><mtd><msup><mi>s</mi><mn>2</mn></msup></mtd><mtd><mo>-</mo><mi>c</mi><mi>s</mi></mtd><mtd><mo>-</mo><msup><mi>s</mi><mn>2</mn></msup></mtd></mtr><mtr><mtd><mo>-</mo><msup><mi>c</mi><mn>2</mn></msup></mtd><mtd><mo>-</mo><mi>c</mi><mi>s</mi></mtd><mtd><msup><mi>c</mi><mn>2</mn></msup></mtd><mtd><mi>c</mi><mi>s</mi></mtd></mtr><mtr><mtd><mo>-</mo><mi>c</mi><mi>s</mi></mtd><mtd><mo>-</mo><msup><mi>s</mi><mn>2</mn></msup></mtd><mtd><mi>c</mi><mi>s</mi></mtd><mtd><msup><mi>s</mi><mn>2</mn></msup></mtd></mtr></mtable></mfenced></mrow></math></div>
+        <div class="math-line"><span class="math-label">Displacement</span><math><mrow><msub><mi>K</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><msub><mi>d</mi><mi>f</mi></msub><mo>=</mo><msub><mi>F</mi><mi>f</mi></msub></mrow></math></div>
+        <div class="math-line"><span class="math-label">Member results</span><math><mrow><mi>δ</mi><mo>=</mo><mi>c</mi><mi>u</mi><mo>+</mo><mi>s</mi><mi>v</mi><mo>,</mo><mi>N</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mi>A</mi></mrow><mi>L</mi></mfrac><mi>δ</mi><mo>,</mo><mi>σ</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mi>δ</mi></mrow><mi>L</mi></mfrac></mrow></math></div>`;
+      renderWorkedResult("barResult", formulas, out);
+    }
+
+    $("addBar").addEventListener("click", () => barRow());
+    $("barInputMode").addEventListener("change", updateBarModeUI);
+    $("barLengthUnit").addEventListener("change", updateBarModeUI);
+    $("forceToComponents").addEventListener("click", () => {
+      const P = num("barP");
+      const theta = num("barTheta");
+      $("barFx").value = fmt(P * Math.cos(deg(theta)), 8);
+      $("barFy").value = fmt(P * Math.sin(deg(theta)), 8);
+    });
+    $("presetBar2023").addEventListener("click", () => {
+      $("barTable").querySelector("tbody").innerHTML = "";
+      $("barLengthUnit").value = "m";
+      $("barForceUnit").value = "kN";
+      $("barInputMode").value = "coord";
+      $("barOutputMode").value = "both";
+      $("barDigits").value = 5;
+
+      // 2023-24 Q4: support nodes 1, 2, 3 and common free joint Node 4.
+      $("barFreeX").value = 0;
+      $("barFreeY").value = 0;
+      $("barFreeNode").value = 4;
+
+      // Horizontal force of 10 kN applied at the common joint.
+      $("barFx").value = 10;
+      $("barFy").value = 0;
+      $("barP").value = 10;
+      $("barTheta").value = 0;
+
+      // Coordinates are support-to-free with the free joint placed at the origin.
+      // They reproduce L1=2 m, L2=1.2 m, L3=1.5 m and the official 2023-24 K matrix.
+      barRow("Bar 1", 2500, 200000, -1.6, -1.2, 1);
+      barRow("Bar 2", 1500, 200000, 0, -1.2, 2);
+      barRow("Bar 3", 3750, 200000, 0.9, -1.2, 3);
+
+      calcBars();
+    });
+    $("presetBar2024").addEventListener("click", () => {
+      $("barTable").querySelector("tbody").innerHTML = "";
+      $("barLengthUnit").value = "m";
+      $("barForceUnit").value = "kN";
+      $("barInputMode").value = "coord";
+      $("barOutputMode").value = "both";
+
+      // Free joint at origin for convenience.
+      $("barFreeX").value = 0;
+      $("barFreeY").value = 0;
+      $("barFreeNode").value = 3;
+
+      // 2024-25 force: 20 kN at 45 degrees, positive x and positive y.
+      $("barFx").value = 14.14213562;
+      $("barFy").value = 14.14213562;
+
+      // These coordinates reproduce the 2024-25 stiffness pattern:
+      // Bar 1: L = 5 m, c = 0.8, s = 0.6
+      // Bar 2: L = 4 m, horizontal, c = +1
+      // Bar 3: L = 4 m, horizontal, c = -1
+      barRow("Bar 1", 250, 200000, -4, -3, 1);
+      barRow("Bar 2", 200, 200000, -4, 0, 2);
+      barRow("Bar 3", 200, 200000, 4, 0, 4);
+
+      calcBars();
+    });
+    $("presetBar2024Angle").addEventListener("click", () => {
+      $("barTable").querySelector("tbody").innerHTML = "";
+      $("barLengthUnit").value = "m";
+      $("barForceUnit").value = "kN";
+      $("barInputMode").value = "lengthAngle";
+      $("barOutputMode").value = "both";
+      $("barFreeX").value = 0;
+      $("barFreeY").value = 0;
+      $("barFreeNode").value = 3;
+      $("barFx").value = 14.14213562;
+      $("barFy").value = 14.14213562;
+      barRow("Bar 1", 250, 200000, 5, 36.86989765, 1);
+      barRow("Bar 2", 200, 200000, 4, 0, 2);
+      barRow("Bar 3", 200, 200000, 4, 180, 4);
+      calcBars();
+    });
+    $("calcBars").addEventListener("click", calcBars);
+
+    function addToGlobal(K, ke, dofs) {
+      for (let r = 0; r < dofs.length; r++) {
+        for (let c = 0; c < dofs.length; c++) {
+          K[dofs[r]][dofs[c]] += ke[r][c];
+        }
+      }
+    }
+
+    function planeBeamKe(EI, L) {
+      const f = EI / L ** 3;
+      return [
+        [12 * f, 6 * L * f, -12 * f, 6 * L * f],
+        [6 * L * f, 4 * L ** 2 * f, -6 * L * f, 2 * L ** 2 * f],
+        [-12 * f, -6 * L * f, 12 * f, -6 * L * f],
+        [6 * L * f, 2 * L ** 2 * f, -6 * L * f, 4 * L ** 2 * f],
+      ];
+    }
+
+    function calcPlaneBeam() {
+      try {
+        const EI = num("pbEI");
+        const L1 = num("pbL1");
+        const L2 = num("pbL2");
+        const Fy = num("pbFy");
+        const M = num("pbM");
+        const d = Math.max(0, Math.min(10, Number($("pbDigits").value) || 5));
+        const k1 = planeBeamKe(EI, L1);
+        const k2 = planeBeamKe(EI, L2);
+        const K = zeroMatrix(6);
+        addToGlobal(K, k1, [0, 1, 2, 3]);
+        addToGlobal(K, k2, [2, 3, 4, 5]);
+        const Kff = [[K[2][2], K[2][3]], [K[3][2], K[3][3]]];
+        const df = solveLinear(Kff, [Fy, M]);
+        const fullD = [0, 0, df[0], df[1], 0, 0];
+        const F = [0, 0, Fy, M, 0, 0];
+        const R = matVec(K, fullD).map((value, i) => value - F[i]);
+        const sumFy = R[0] + Fy + R[4];
+        const sumMNode1 = R[1] + M + R[5] + Fy * L1 + R[4] * (L1 + L2);
+        const out = `Lecture 10 plane beam element FEM
+
+Use units kN, m and kNm. The displacement order is:
+[v1, theta1, v2, theta2, v3, theta3].
+
+Given:
+EI = ${fmt(EI, d)} kN m^2
+L1 = ${fmt(L1, d)} m, L2 = ${fmt(L2, d)} m
+Applied nodal load at node 2: Fy2 = ${fmt(Fy, d)} kN, Mz2 = ${fmt(M, d)} kNm.
+
+For each plane beam element:
+Ke = EI/L^3 * [[12, 6L, -12, 6L], [6L, 4L^2, -6L, 2L^2], [-12, -6L, 12, -6L], [6L, 2L^2, -6L, 4L^2]].
+
+Element 1 stiffness matrix, DOF [v1, theta1, v2, theta2]:
+${formatMatrix(k1, d)}
+
+Element 2 stiffness matrix, DOF [v2, theta2, v3, theta3]:
+${formatMatrix(k2, d)}
+
+Assembled global stiffness matrix K:
+${formatMatrix(K, d)}
+
+Rigid supports at nodes 1 and 3 give v1=theta1=v3=theta3=0.
+Reduced stiffness matrix for [v2, theta2]:
+Kff =
+${formatMatrix(Kff, d)}
+
+Solving Kff d_f = F_f gives:
+v2 = ${fmt(df[0], d)} m
+theta2 = ${fmt(df[1], d)} rad
+
+Reactions from R = Kd - F:
+Node 1: Fy1 = ${fmt(R[0], d)} kN, Mz1 = ${fmt(R[1], d)} kNm.
+Node 3: Fy3 = ${fmt(R[4], d)} kN, Mz3 = ${fmt(R[5], d)} kNm.
+
+Equilibrium check:
+Sum Fy = Fy1 + Fy2 + Fy3 = ${fmt(sumFy, d)} kN.
+Sum M about node 1 = ${fmt(sumMNode1, d)} kNm.
+Approximately zero means the reactions satisfy equilibrium.`;
+        const formulas = `
+          <div class="math-line"><span class="math-label">Plane beam</span><math><mrow><msub><mi>K</mi><mi>e</mi></msub><mo>=</mo><mfrac><mrow><mi>E</mi><mi>I</mi></mrow><msup><mi>L</mi><mn>3</mn></msup></mfrac><mo>[</mo><mtext>12, 6L, -12, 6L...</mtext><mo>]</mo></mrow></math></div>
+          <div class="math-line"><span class="math-label">Solve</span><math><mrow><msub><mi>K</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><msub><mi>d</mi><mi>f</mi></msub><mo>=</mo><msub><mi>F</mi><mi>f</mi></msub></mrow></math></div>
+          <div class="math-line"><span class="math-label">Reactions</span><math><mrow><mi>R</mi><mo>=</mo><mi>K</mi><mi>d</mi><mo>-</mo><mi>F</mi></mrow></math></div>`;
+        renderWorkedResult("planeBeamResult", formulas, out);
+      } catch (err) {
+        $("planeBeamResult").textContent = err.message;
+      }
+    }
+
+    function calcUdlLoads() {
+      const q = num("udlQ");
+      const L = num("udlL");
+      const d = Math.max(0, Math.min(10, Number($("udlDigits").value) || 5));
+      const fi = q * L / 2;
+      const mi = q * L ** 2 / 12;
+      const fj = q * L / 2;
+      const mj = -q * L ** 2 / 12;
+      const out = `Equivalent nodal loads for a uniformly distributed transverse load
+
+Use local beam DOF order [v_i, theta_i, v_j, theta_j].
+Take q positive in local +v. For downward load, enter q as negative.
+
+Given q = ${fmt(q, d)} kN/m and L = ${fmt(L, d)} m:
+f_i = qL/2 = ${fmt(fi, d)} kN
+m_i = qL^2/12 = ${fmt(mi, d)} kNm
+f_j = qL/2 = ${fmt(fj, d)} kN
+m_j = -qL^2/12 = ${fmt(mj, d)} kNm
+
+Plane beam equivalent nodal load vector:
+[${fmt(fi, d)}, ${fmt(mi, d)}, ${fmt(fj, d)}, ${fmt(mj, d)}]^T.
+
+General frame local equivalent nodal load vector:
+[0, ${fmt(fi, d)}, ${fmt(mi, d)}, 0, ${fmt(fj, d)}, ${fmt(mj, d)}]^T.
+
+Exam warning:
+Do not only put qL/2 vertical forces at the two nodes. The consistent end moments are part of the Lecture 10 beam element load vector.`;
+      $("udlResult").dataset.copyText = out;
+      $("udlResult").textContent = out;
+    }
+
+    function generalFrameLocalK(E, A, I, L) {
+      const EA = E * A;
+      const EI = E * I;
+      return [
+        [EA / L, 0, 0, -EA / L, 0, 0],
+        [0, 12 * EI / L ** 3, 6 * EI / L ** 2, 0, -12 * EI / L ** 3, 6 * EI / L ** 2],
+        [0, 6 * EI / L ** 2, 4 * EI / L, 0, -6 * EI / L ** 2, 2 * EI / L],
+        [-EA / L, 0, 0, EA / L, 0, 0],
+        [0, -12 * EI / L ** 3, -6 * EI / L ** 2, 0, 12 * EI / L ** 3, -6 * EI / L ** 2],
+        [0, 6 * EI / L ** 2, 2 * EI / L, 0, -6 * EI / L ** 2, 4 * EI / L],
+      ];
+    }
+
+    function frameTransform(alphaDeg) {
+      const c = Math.cos(deg(alphaDeg));
+      const s = Math.sin(deg(alphaDeg));
+      return [
+        [c, s, 0, 0, 0, 0],
+        [-s, c, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0],
+        [0, 0, 0, c, s, 0],
+        [0, 0, 0, -s, c, 0],
+        [0, 0, 0, 0, 0, 1],
+      ];
+    }
+
+    function frameGlobalK(E, A, I, L, alphaDeg) {
+      const local = generalFrameLocalK(E, A, I, L);
+      const T = frameTransform(alphaDeg);
+      return { local, global: matMul(matMul(transpose(T), local), T), T };
+    }
+
+    function calcGeneralFrame() {
+      try {
+        const E = num("gfE");
+        const A = num("gfA");
+        const I = num("gfI");
+        const L1 = num("gfL1");
+        const a1 = num("gfA1");
+        const L2 = num("gfL2");
+        const a2 = num("gfA2");
+        const Fx = num("gfFx");
+        const Fy = num("gfFy");
+        const M = num("gfM");
+        const d = Math.max(0, Math.min(10, Number($("gfDigits").value) || 5));
+        const e1 = frameGlobalK(E, A, I, L1, a1);
+        const e2 = frameGlobalK(E, A, I, L2, a2);
+        const K = zeroMatrix(9);
+        addToGlobal(K, e1.global, [0, 1, 2, 3, 4, 5]);
+        addToGlobal(K, e2.global, [3, 4, 5, 6, 7, 8]);
+        const free = [3, 4, 5];
+        const Kff = free.map((r) => free.map((c) => K[r][c]));
+        const df = solveLinear(Kff, [Fx, Fy, M]);
+        const fullD = [0, 0, 0, df[0], df[1], df[2], 0, 0, 0];
+        const F = [0, 0, 0, Fx, Fy, M, 0, 0, 0];
+        const R = matVec(K, fullD).map((value, i) => value - F[i]);
+        const c1 = Math.cos(deg(a1)), s1 = Math.sin(deg(a1));
+        const c2 = Math.cos(deg(a2)), s2 = Math.sin(deg(a2));
+        const out = `Lecture 10 general beam / frame element FEM
+
+Use units kN, m and kNm. The global displacement order is:
+[u1, v1, theta1, u2, v2, theta2, u3, v3, theta3].
+
+Given:
+E = ${fmt(E, d)} kN/m^2, A = ${fmt(A, d)} m^2, I = ${fmt(I, d)} m^4.
+Element 1: Node 1 to Node 2, L = ${fmt(L1, d)} m, alpha = ${fmt(a1, d)} deg, c = ${fmt(c1, d)}, s = ${fmt(s1, d)}.
+Element 2: Node 2 to Node 3, L = ${fmt(L2, d)} m, alpha = ${fmt(a2, d)} deg, c = ${fmt(c2, d)}, s = ${fmt(s2, d)}.
+EA/L values: element 1 = ${fmt(E * A / L1, d)} kN/m, element 2 = ${fmt(E * A / L2, d)} kN/m.
+r^2 = I/A = ${fmt(I / A, d)} m^2.
+
+General beam local stiffness matrix uses DOF [u_i, v_i, theta_i, u_j, v_j, theta_j].
+K_global = T^T K_local T.
+
+Element 1 global stiffness matrix:
+${formatMatrix(e1.global, d)}
+
+Element 2 global stiffness matrix:
+${formatMatrix(e2.global, d)}
+
+Assembled global stiffness matrix K:
+${formatMatrix(K, d)}
+
+Fixed supports: u1=v1=theta1=u3=v3=theta3=0.
+Reduced stiffness matrix for [u2, v2, theta2]:
+Kff =
+${formatMatrix(Kff, d)}
+
+Load vector at node 2:
+Ff = [${fmt(Fx, d)}, ${fmt(Fy, d)}, ${fmt(M, d)}]^T.
+
+Solving Kff d_f = F_f:
+u2 = ${fmt(df[0], d)} m
+v2 = ${fmt(df[1], d)} m
+theta2 = ${fmt(df[2], d)} rad
+
+Reactions from R = Kd - F:
+Node 1: Fx1 = ${fmt(R[0], d)} kN, Fy1 = ${fmt(R[1], d)} kN, Mz1 = ${fmt(R[2], d)} kNm.
+Node 3: Fx3 = ${fmt(R[6], d)} kN, Fy3 = ${fmt(R[7], d)} kN, Mz3 = ${fmt(R[8], d)} kNm.
+
+Equilibrium checks:
+Sum Fx = ${fmt(R[0] + Fx + R[6], d)} kN.
+Sum Fy = ${fmt(R[1] + Fy + R[7], d)} kN.
+These should be approximately zero. For moment equilibrium, use the frame geometry and the reported reaction moments.`;
+        const formulas = `
+          <div class="math-line"><span class="math-label">Frame element</span><math><mrow><msub><mi>K</mi><mi>local</mi></msub><mo>=</mo><mtext>axial EA/L + bending EI terms</mtext></mrow></math></div>
+          <div class="math-line"><span class="math-label">Transform</span><math><mrow><msub><mi>K</mi><mi>global</mi></msub><mo>=</mo><msup><mi>T</mi><mi>T</mi></msup><msub><mi>K</mi><mi>local</mi></msub><mi>T</mi></mrow></math></div>
+          <div class="math-line"><span class="math-label">Solve</span><math><mrow><msub><mi>K</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><msub><mi>d</mi><mi>f</mi></msub><mo>=</mo><msub><mi>F</mi><mi>f</mi></msub></mrow></math></div>`;
+        renderWorkedResult("generalFrameResult", formulas, out);
+      } catch (err) {
+        $("generalFrameResult").textContent = err.message;
+      }
+    }
+
+    $("calcPlaneBeam").addEventListener("click", calcPlaneBeam);
+    $("presetPlaneBeamEx2").addEventListener("click", () => {
+      $("pbEI").value = 24000;
+      $("pbL1").value = 0.8;
+      $("pbL2").value = 2.4;
+      $("pbFy").value = -5;
+      $("pbM").value = 0;
+      calcPlaneBeam();
+    });
+    $("calcUdlLoads").addEventListener("click", calcUdlLoads);
+    $("calcGeneralFrame").addEventListener("click", calcGeneralFrame);
+    $("presetFrameEx4").addEventListener("click", () => {
+      $("gfE").value = 210000000;
+      $("gfA").value = 0.01;
+      $("gfI").value = 0.00008;
+      $("gfL1").value = 2.5;
+      $("gfA1").value = 90;
+      $("gfL2").value = 2.5;
+      $("gfA2").value = 0;
+      $("gfFx").value = 0;
+      $("gfFy").value = -10;
+      $("gfM").value = 15;
+      calcGeneralFrame();
+    });
+
+    function calcSPC() {
+      const a = num("spcA");
+      const b = num("spcB");
+      const t = num("spcT");
+      const E = num("spcE");
+      const sy = num("spcSy");
+      const sx = num("spcSx");
+      const betaX = (b / t) * Math.sqrt(sy / E);
+      const ratioX = faulknerRatio(betaX);
+      const sigmaXu = ratioX * sy;
+      const betaY = (a / t) * Math.sqrt(sy / E);
+      const ratioY = faulknerRatio(betaY);
+      const sigmaYu = ratioY * sy;
+      const interactionUse = sx / sigmaXu;
+      const sigmaYmax = interactionUse >= 1 ? 0 : sigmaYu * Math.sqrt(1 - interactionUse);
+      const answer =
+`Stiffened plate compression interaction
+
+Given:
+a = ${fmt(a)} mm, b = ${fmt(b)} mm, t = ${fmt(t)} mm, E = ${fmt(E)} N/mm^2, sigma_y = ${fmt(sy)} N/mm^2 and applied longitudinal stress sigma_x = ${fmt(sx)} N/mm^2.
+
+1. Longitudinal ultimate compression strength
+The plate slenderness parameter is:
+beta_x = (b/t) sqrt(sigma_y/E)
+       = (${fmt(b)} / ${fmt(t)}) sqrt(${fmt(sy)} / ${fmt(E)})
+       = ${fmt(betaX)}.
+
+Using the Faulkner expression:
+sigma_xu/sigma_y = 2/beta_x - 1/beta_x^2 = ${fmt(ratioX)}.
+Therefore:
+sigma_xu = ${fmt(ratioX)} * ${fmt(sy)} = ${fmt(sigmaXu)} N/mm^2.
+
+2. Transverse wide-plate strength
+beta_y = (a/t) sqrt(sigma_y/E)
+       = (${fmt(a)} / ${fmt(t)}) sqrt(${fmt(sy)} / ${fmt(E)})
+       = ${fmt(betaY)}.
+
+sigma_yu/sigma_y = 2/beta_y - 1/beta_y^2 = ${fmt(ratioY)}.
+Therefore:
+sigma_yu = ${fmt(ratioY)} * ${fmt(sy)} = ${fmt(sigmaYu)} N/mm^2.
+
+3. Interaction check
+Using the parabolic interaction:
+sigma_x/sigma_xu + (sigma_y/sigma_yu)^2 = 1.
+
+Rearranging:
+sigma_y,max = sigma_yu sqrt(1 - sigma_x/sigma_xu)
+            = ${fmt(sigmaYmax)} N/mm^2.
+
+Conclusion:
+The longitudinal ultimate strength is ${fmt(sigmaXu)} N/mm^2. With the applied longitudinal stress included, the maximum transverse stress allowed by this interaction is ${fmt(sigmaYmax)} N/mm^2.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Slenderness</span><math><mrow><mi>&#x03B2;</mi><mo>=</mo><mfrac><mi>b</mi><mi>t</mi></mfrac><msqrt><mfrac><msub><mi>&#x03C3;</mi><mi>y</mi></msub><mi>E</mi></mfrac></msqrt></mrow></math></div>
+        <div class="math-line"><span class="math-label">Faulkner</span><math><mrow><mfrac><msub><mi>&#x03C3;</mi><mi>u</mi></msub><msub><mi>&#x03C3;</mi><mi>y</mi></msub></mfrac><mo>=</mo><mfrac><mn>2</mn><mi>&#x03B2;</mi></mfrac><mo>-</mo><mfrac><mn>1</mn><msup><mi>&#x03B2;</mi><mn>2</mn></msup></mfrac></mrow></math></div>
+        <div class="math-line"><span class="math-label">Interaction</span><math><mrow><mfrac><msub><mi>&#x03C3;</mi><mi>x</mi></msub><msub><mi>&#x03C3;</mi><mrow><mi>x</mi><mi>u</mi></mrow></msub></mfrac><mo>+</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>&#x03C3;</mi><mi>y</mi></msub><msub><mi>&#x03C3;</mi><mrow><mi>y</mi><mi>u</mi></mrow></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Maximum transverse stress</span><math><mrow><msub><mi>&#x03C3;</mi><mrow><mi>y</mi><mo>,</mo><mtext>max</mtext></mrow></msub><mo>=</mo><msub><mi>&#x03C3;</mi><mrow><mi>y</mi><mi>u</mi></mrow></msub><msqrt><mrow><mn>1</mn><mo>-</mo><mfrac><msub><mi>&#x03C3;</mi><mi>x</mi></msub><msub><mi>&#x03C3;</mi><mrow><mi>x</mi><mi>u</mi></mrow></msub></mfrac></mrow></msqrt><mo>=</mo><mn>${fmt(sigmaYmax)}</mn></mrow></math></div>`;
+      renderWorkedResult("spcResult", formulas, answer);
+    }
+    $("calcSPC").addEventListener("click", calcSPC);
+
+    function calcGrillage() {
+      const Mp = num("grMp");
+      const L = num("grL");
+      const target = num("grTarget");
+      const Wp1 = 8 * Mp / L;
+      const Wp2 = 20 * Mp / (3 * L);
+      const controlling = Wp1 < Wp2
+        ? { name: "local collapse mode", W: Wp1, coeff: 8 }
+        : { name: "overall collapse mode", W: Wp2, coeff: 20 / 3 };
+      const reqLocal = Number.isFinite(target) && target > 0 ? target * L / 8 : NaN;
+      const reqOverall = Number.isFinite(target) && target > 0 ? target * 3 * L / 20 : NaN;
+      const reqControl = Math.max(reqLocal, reqOverall);
+      const hasTarget = Number.isFinite(target) && target > 0;
+      const targetText = hasTarget
+        ? `\nRequired plastic moment for a target ultimate load:\nTarget Wp = ${fmt(target)} N = ${fmt(target / 1000)} kN.\nFor local mode: Mp,req = Wp L / 8 = ${fmt(reqLocal)} Nmm.\nFor overall mode: Mp,req = 3 Wp L / 20 = ${fmt(reqOverall)} Nmm.\nThe required plastic moment must satisfy both mechanisms, so Mp,req = ${fmt(reqControl)} Nmm.`
+        : "";
+      const answer =
+`Plastic grillage collapse check
+
+Given:
+Plastic moment capacity Mp = ${fmt(Mp)} Nmm and span L = ${fmt(L)} mm.
+
+1. Local collapse mechanism
+Wp1 = 8 Mp / L
+    = 8 * ${fmt(Mp)} / ${fmt(L)}
+    = ${fmt(Wp1)} N = ${fmt(Wp1 / 1000)} kN.
+
+2. Overall collapse mechanism
+Wp2 = 20 Mp / (3 L)
+    = 20 * ${fmt(Mp)} / (3 * ${fmt(L)})
+    = ${fmt(Wp2)} N = ${fmt(Wp2 / 1000)} kN.
+
+3. Controlling collapse load
+The smaller collapse load controls.
+Controlling mode = ${controlling.name}.
+Controlling collapse load = ${fmt(controlling.W)} N = ${fmt(controlling.W / 1000)} kN.${targetText}
+
+Conclusion:
+All possible plastic collapse mechanisms must be checked. The controlling mechanism is the one with the lowest collapse load, or equivalently the highest required plastic moment for a specified target load.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Local mode</span><math><mrow><msub><mi>W</mi><mrow><mi>p</mi><mn>1</mn></mrow></msub><mo>=</mo><mfrac><mrow><mn>8</mn><msub><mi>M</mi><mi>p</mi></msub></mrow><mi>L</mi></mfrac><mo>=</mo><mn>${fmt(Wp1)}</mn><mtext>&nbsp;N</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Overall mode</span><math><mrow><msub><mi>W</mi><mrow><mi>p</mi><mn>2</mn></mrow></msub><mo>=</mo><mfrac><mrow><mn>20</mn><msub><mi>M</mi><mi>p</mi></msub></mrow><mrow><mn>3</mn><mi>L</mi></mrow></mfrac><mo>=</mo><mn>${fmt(Wp2)}</mn><mtext>&nbsp;N</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Control</span><math><mrow><msub><mi>W</mi><mtext>control</mtext></msub><mo>=</mo><mi>min</mi><mo>(</mo><msub><mi>W</mi><mrow><mi>p</mi><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>W</mi><mrow><mi>p</mi><mn>2</mn></mrow></msub><mo>)</mo><mo>=</mo><mn>${fmt(controlling.W)}</mn><mtext>&nbsp;N</mtext></mrow></math></div>`;
+      renderWorkedResult("grillageResult", formulas, answer);
+    }
+    $("calcGrillage").addEventListener("click", calcGrillage);
+
+    function calcSquareHollow() {
+      const B = num("shB");
+      const t = num("shT");
+      const L = num("shL");
+      const E = num("shE");
+      const sy = num("shSy");
+      const nu = num("shNu");
+      const K = num("shK");
+      const inner = B - 2 * t;
+      const A = B ** 2 - inner ** 2;
+      const I = (B ** 4 - inner ** 4) / 12;
+      const localB = inner;
+      const sigmaLocal = plateBucklingStress(K, E, nu, t, localB);
+      const sigmaE = Math.PI ** 2 * E * I / (A * L ** 2);
+      const sigmaRG = 1 / (1 / sigmaE + 1 / sy);
+      const candidates = [
+        { name: "local plate buckling", value: sigmaLocal },
+        { name: "Rankine-Gordon overall column buckling", value: sigmaRG }
+      ];
+      const controlling = candidates.reduce((a, b) => a.value < b.value ? a : b);
+      const P = controlling.value * A;
+      const answer =
+`Square hollow column collapse mechanism
+
+Given:
+Outer side B = ${fmt(B)} mm, plate thickness t = ${fmt(t)} mm, effective length Le = ${fmt(L)} mm, E = ${fmt(E)} N/mm^2, sigma_y = ${fmt(sy)} N/mm^2, nu = ${fmt(nu)} and local plate coefficient K = ${fmt(K)}.
+
+1. Section properties
+Inner side = B - 2t = ${fmt(B)} - 2 * ${fmt(t)} = ${fmt(inner)} mm.
+
+Area:
+A = B^2 - (B - 2t)^2 = ${fmt(A)} mm^2.
+
+Second moment of area:
+I = [B^4 - (B - 2t)^4] / 12 = ${fmt(I)} mm^4.
+
+2. Local plate buckling
+The flat plate width is taken as b = ${fmt(localB)} mm.
+sigma_local = [K pi^2 E / 12(1 - nu^2)] (t/b)^2
+            = ${fmt(sigmaLocal)} N/mm^2.
+
+3. Overall column buckling
+Euler stress:
+sigma_E = pi^2 E I / (A Le^2) = ${fmt(sigmaE)} N/mm^2.
+
+Rankine-Gordon correction:
+1/sigma_RG = 1/sigma_E + 1/sigma_y.
+Therefore sigma_RG = ${fmt(sigmaRG)} N/mm^2.
+
+4. Collapse mechanism comparison
+${candidates.map((c) => `${c.name}: ${fmt(c.value)} N/mm^2.`).join("\n")}
+
+The lower stress controls, so the controlling mode is ${controlling.name}.
+
+Collapse load:
+P_collapse = sigma_control A = ${fmt(controlling.value)} * ${fmt(A)}
+           = ${fmt(P)} N = ${fmt(P / 1000)} kN.
+
+Conclusion:
+The expected collapse mechanism is ${controlling.name}, and the corresponding collapse load is ${fmt(P / 1000)} kN.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Area</span><math><mrow><mi>A</mi><mo>=</mo><msup><mi>B</mi><mn>2</mn></msup><mo>-</mo><msup><mrow><mo>(</mo><mi>B</mi><mo>-</mo><mn>2</mn><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>${fmt(A)}</mn><mtext>&nbsp;mm^2</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Second moment</span><math><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><msup><mi>B</mi><mn>4</mn></msup><mo>-</mo><msup><mrow><mo>(</mo><mi>B</mi><mo>-</mo><mn>2</mn><mi>t</mi><mo>)</mo></mrow><mn>4</mn></msup></mrow><mn>12</mn></mfrac><mo>=</mo><mn>${fmt(I)}</mn><mtext>&nbsp;mm^4</mtext></mrow></math></div>
+        <div class="math-line"><span class="math-label">Local plate</span><math><mrow><msub><mi>&#x03C3;</mi><mtext>local</mtext></msub><mo>=</mo><mfrac><mrow><mi>K</mi><msup><mi>&#x03C0;</mi><mn>2</mn></msup><mi>E</mi></mrow><mrow><mn>12</mn><mo>(</mo><mn>1</mn><mo>-</mo><msup><mi>&#x03BD;</mi><mn>2</mn></msup><mo>)</mo></mrow></mfrac><msup><mrow><mo>(</mo><mfrac><mi>t</mi><mi>b</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>${fmt(sigmaLocal)}</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Euler</span><math><mrow><msub><mi>&#x03C3;</mi><mi>E</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>&#x03C0;</mi><mn>2</mn></msup><mi>E</mi><mi>I</mi></mrow><mrow><mi>A</mi><msubsup><mi>L</mi><mi>e</mi><mn>2</mn></msubsup></mrow></mfrac><mo>=</mo><mn>${fmt(sigmaE)}</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Collapse load</span><math><mrow><msub><mi>P</mi><mtext>collapse</mtext></msub><mo>=</mo><msub><mi>&#x03C3;</mi><mtext>control</mtext></msub><mi>A</mi><mo>=</mo><mn>${fmt(P)}</mn><mtext>&nbsp;N</mtext></mrow></math></div>`;
+      renderWorkedResult("squareHollowResult", formulas, answer);
+    }
+    $("calcSquareHollow").addEventListener("click", calcSquareHollow);
+
+    function calcFraming() {
+      const bLong = num("frLongB");
+      const bTrans = num("frTransB");
+      const t = num("frT");
+      const E = num("frE");
+      const nu = num("frNu");
+      const K = num("frK");
+      const sigLong = plateBucklingStress(K, E, nu, t, bLong);
+      const sigTrans = plateBucklingStress(K, E, nu, t, bTrans);
+      const ratio = sigLong / sigTrans;
+      const answer =
+`Longitudinal versus transverse framing buckling comparison
+
+Given:
+t = ${fmt(t)} mm, E = ${fmt(E)} N/mm^2, nu = ${fmt(nu)} and K = ${fmt(K)}.
+For longitudinal framing, effective plate breadth b_long = ${fmt(bLong)} mm.
+For transverse framing, effective plate breadth b_trans = ${fmt(bTrans)} mm.
+
+The elastic plate buckling stress is:
+sigma_cr = [K pi^2 E / 12(1 - nu^2)] (t/b)^2.
+
+1. Longitudinal framing
+sigma_cr,long = ${fmt(sigLong)} N/mm^2.
+
+2. Transverse framing
+sigma_cr,trans = ${fmt(sigTrans)} N/mm^2.
+
+3. Ratio
+sigma_cr,long / sigma_cr,trans = ${fmt(sigLong)} / ${fmt(sigTrans)} = ${fmt(ratio)}.
+
+Since sigma_cr is proportional to 1/b^2, reducing the effective plate breadth significantly increases the buckling resistance.
+
+Conclusion:
+Longitudinal framing is efficient for deck and bottom plating under hull-girder longitudinal compression because it reduces the compressed plate breadth and therefore increases the elastic buckling stress.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Buckling stress</span><math><mrow><msub><mi>&#x03C3;</mi><mtext>cr</mtext></msub><mo>=</mo><mfrac><mrow><mi>K</mi><msup><mi>&#x03C0;</mi><mn>2</mn></msup><mi>E</mi></mrow><mrow><mn>12</mn><mo>(</mo><mn>1</mn><mo>-</mo><msup><mi>&#x03BD;</mi><mn>2</mn></msup><mo>)</mo></mrow></mfrac><msup><mrow><mo>(</mo><mfrac><mi>t</mi><mi>b</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></div>
+        <div class="math-line"><span class="math-label">Ratio</span><math><mrow><mfrac><msub><mi>&#x03C3;</mi><mrow><mtext>cr</mtext><mo>,</mo><mtext>long</mtext></mrow></msub><msub><mi>&#x03C3;</mi><mrow><mtext>cr</mtext><mo>,</mo><mtext>trans</mtext></mrow></msub></mfrac><mo>=</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>b</mi><mtext>trans</mtext></msub><msub><mi>b</mi><mtext>long</mtext></msub></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>${fmt(ratio)}</mn></mrow></math></div>`;
+      renderWorkedResult("framingResult", formulas, answer);
+    }
+    $("calcFraming").addEventListener("click", calcFraming);
+
+    function calcQBeta() {
+      const b0 = num("qbMin");
+      const b1 = num("qbMax");
+      const n = Math.max(2, Math.floor(num("qbN")));
+      const d = Math.max(0, Math.min(10, Math.floor(num("qbDigits"))));
+      const rows = [];
+      for (let i = 0; i < n; i++) {
+        const beta = b0 + (b1 - b0) * i / (n - 1);
+        rows.push({ beta, q: faulknerRatio(beta) });
+      }
+      const answer =
+`Q-beta curve / table
+
+The normalised ultimate load is defined as Q(beta).
+For beta < 1, the plate is stocky and Q = 1.
+For beta >= 1, the Faulkner-type relation is:
+Q = 2/beta - 1/beta^2.
+
+Calculated table:
+beta, Q
+${rows.map((r) => `${fmt(r.beta, d)}, ${fmt(r.q, d)}`).join("\n")}
+
+Conclusion:
+As beta increases, the plate becomes more slender and the normalised ultimate load Q decreases. This shows that slender plating may buckle and lose effective strength before reaching the material yield stress.`;
+      const formulas = `
+        <div class="math-line"><span class="math-label">Stocky plate</span><math><mrow><mi>Q</mi><mo>=</mo><mn>1</mn><mtext>&nbsp;for&nbsp;</mtext><mi>&#x03B2;</mi><mo>&lt;</mo><mn>1</mn></mrow></math></div>
+        <div class="math-line"><span class="math-label">Slender plate</span><math><mrow><mi>Q</mi><mo>=</mo><mfrac><mn>2</mn><mi>&#x03B2;</mi></mfrac><mo>-</mo><mfrac><mn>1</mn><msup><mi>&#x03B2;</mi><mn>2</mn></msup></mfrac><mtext>&nbsp;for&nbsp;</mtext><mi>&#x03B2;</mi><mo>&#x2265;</mo><mn>1</mn></mrow></math></div>`;
+      renderWorkedResult("qbetaResult", formulas, answer);
+    }
+    $("calcQBeta").addEventListener("click", calcQBeta);
+
+    function updateUnitResult(text) {
+      $("unitResult").textContent = text;
+    }
+
+    $("convFromM").addEventListener("click", () => {
+      $("convMm").value = fmt(num("convM") * 1000, 8);
+      updateUnitResult(`${num("convM")} m = ${$("convMm").value} mm`);
+    });
+    $("convFromMm").addEventListener("click", () => {
+      $("convM").value = fmt(num("convMm") / 1000, 8);
+      updateUnitResult(`${num("convMm")} mm = ${$("convM").value} m`);
+    });
+    $("convFromKn").addEventListener("click", () => {
+      $("convN").value = fmt(num("convKn") * 1000, 8);
+      updateUnitResult(`${num("convKn")} kN = ${$("convN").value} N`);
+    });
+    $("convFromN").addEventListener("click", () => {
+      $("convKn").value = fmt(num("convN") / 1000, 8);
+      updateUnitResult(`${num("convN")} N = ${$("convKn").value} kN`);
+    });
+    $("convTonnesForce").addEventListener("click", () => {
+      const forceKn = num("convTonnes") * 9.81;
+      $("convKn").value = fmt(forceKn, 8);
+      $("convN").value = fmt(forceKn * 1000, 8);
+      updateUnitResult(`${num("convTonnes")} tonnes force = ${fmt(forceKn)} kN = ${fmt(forceKn * 1000)} N`);
+    });
+
+    function calcAngleHelper() {
+      const dx = num("angDx");
+      const dy = num("angDy");
+      const L = Math.hypot(dx, dy);
+      const c = dx / L;
+      const s = dy / L;
+      const alpha = Math.atan2(dy, dx) * 180 / Math.PI;
+      const P = num("angP");
+      const theta = num("angTheta");
+      const sx = Number($("angSignX").value);
+      const sy = Number($("angSignY").value);
+      const Fx = sx * P * Math.cos(deg(theta));
+      const Fy = sy * P * Math.sin(deg(theta));
+      $("angleMath").innerHTML = `
+        <div class="math-line">
+          <span class="math-label">Length</span>
+          <math display="block">
+            <mrow>
+              <mi>L</mi><mo>=</mo>
+              <msqrt><mrow><msup><mrow><mi>d</mi><mi>x</mi></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mi>d</mi><mi>y</mi></mrow><mn>2</mn></msup></mrow></msqrt>
+              <mo>=</mo><mn>${fmt(L)}</mn>
+            </mrow>
+          </math>
+        </div>
+        <div class="math-line">
+          <span class="math-label">Direction</span>
+          <math display="block">
+            <mrow>
+              <mi>c</mi><mo>=</mo><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mi>L</mi></mfrac><mo>=</mo><mn>${fmt(c)}</mn>
+              <mo>,</mo>
+              <mi>s</mi><mo>=</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mi>L</mi></mfrac><mo>=</mo><mn>${fmt(s)}</mn>
+            </mrow>
+          </math>
+        </div>
+        <div class="math-line">
+          <span class="math-label">Force</span>
+          <math display="block">
+            <mrow>
+              <msub><mi>F</mi><mi>x</mi></msub><mo>=</mo><mi>P</mi><mi>cos</mi><mi>θ</mi><mo>=</mo><mn>${fmt(Fx)}</mn>
+              <mo>,</mo>
+              <msub><mi>F</mi><mi>y</mi></msub><mo>=</mo><mi>P</mi><mi>sin</mi><mi>θ</mi><mo>=</mo><mn>${fmt(Fy)}</mn>
+            </mrow>
+          </math>
+        </div>`;
+      $("angleResult").textContent =
+`From coordinates:
+L = sqrt(dx^2 + dy^2) = ${fmt(L)}
+c = dx/L = ${fmt(c)}
+s = dy/L = ${fmt(s)}
+alpha = atan2(dy, dx) = ${fmt(alpha)} deg
+
+Force components:
+Fx = ${fmt(Fx)}
+Fy = ${fmt(Fy)}
+
+Q4 reminder:
+Use alpha from support node to free joint. If the force arrow points left/down, make Fx/Fy negative.`;
+    }
+    $("calcAngleHelper").addEventListener("click", calcAngleHelper);
+
+
+    rectRow("deck plate", 700, 10, 5);
+    rectRow("flat bar", 20, 150, 85);
+    $("barFreeX").value = 0;
+    $("barFreeY").value = 0;
+    $("barFreeNode").value = 3;
+    $("barInputMode").value = "lengthAngle";
+    $("barOutputMode").value = "both";
+    barRow("Bar 1", 250, 200000, 5, 36.86989765, 1);
+    barRow("Bar 2", 200, 200000, 4, 0, 2);
+    barRow("Bar 3", 200, 200000, 4, 180, 4);
+    updateBarModeUI();
+    applyPlateLookup();
+    calcPlaneBeam();
+    calcUdlLoads();
+    calcGeneralFrame();
+  </script>
+</body>
+</html>
